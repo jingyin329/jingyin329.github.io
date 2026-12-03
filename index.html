@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>景吟 · 景吟.com</title>
+<meta name="description" content="景吟的个人主页 —— 视频、应用、图集。">
+<style>
+  :root{
+    --pink:#ff8fab; --pink-soft:#ffd9e2;
+    --blue:#7cc7ff; --blue-soft:#d9edff;
+    --yellow:#ffd166; --mint:#8ee3c1;
+    --ink:#2b2b33; --ink-2:#6d6a75;
+    --card:#ffffff; --line:#f0e9ee;
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);
+    background:
+      radial-gradient(70% 50% at 12% 0%, #ffe9f0 0%, transparent 60%),
+      radial-gradient(60% 45% at 88% 8%, #e6f3ff 0%, transparent 60%),
+      linear-gradient(180deg,#fffdfd 0%, #fbf9ff 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1080px,100% - 36px);margin-inline:auto}
+
+  /* 漂浮装饰 */
+  .blob{position:fixed;border-radius:50%;filter:blur(40px);opacity:.55;z-index:-1;animation:float 9s ease-in-out infinite}
+  .b1{width:280px;height:280px;background:#ffd3e0;top:-60px;left:-60px}
+  .b2{width:240px;height:240px;background:#cfe8ff;top:120px;right:-80px;animation-delay:2s}
+  .b3{width:200px;height:200px;background:#fff0c9;bottom:10%;left:-60px;animation-delay:4s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+
+  /* 顶栏 */
+  .top{position:sticky;top:12px;z-index:30;padding:0 18px}
+  .nav{
+    max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
+    border:1px solid #fff;border-radius:999px;padding:10px 18px;
+    box-shadow:0 8px 30px rgba(255,143,171,.14);
+  }
+  .logo{font-weight:800;letter-spacing:.04em;font-size:16px}
+  .logo em{font-style:normal;color:var(--pink)}
+  .nav a{font-size:13px;color:var(--ink-2);padding:6px 10px;border-radius:999px;transition:.2s}
+  .nav a:hover{background:#fff0f5;color:var(--pink)}
+  .nav .spacer{margin-left:auto}
+  @media (max-width:560px){ .nav .hide{display:none} }
+
+  /* 首屏 */
+  .hero{padding:58px 0 30px;text-align:center}
+  .avatar{
+    width:104px;height:104px;border-radius:50%;margin:0 auto 20px;
+    background:linear-gradient(140deg,#ffd7e3,#d9ecff);
+    display:grid;place-items:center;font-size:40px;
+    box-shadow:0 14px 34px rgba(255,143,171,.28), inset 0 0 0 6px #fff;
+    animation:bounce 3.6s ease-in-out infinite;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+  h1{
+    margin:0;font-size:clamp(42px,10vw,76px);font-weight:900;letter-spacing:.04em;line-height:1.05;
+    background:linear-gradient(120deg,#ff8fab 0%,#ffb26b 45%,#7cc7ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 18px rgba(255,143,171,.25));
+  }
+  .sub{margin-top:14px;color:var(--ink-2);font-size:15px;line-height:1.9}
+  .sub b{color:var(--ink)}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .btn{
+    padding:12px 24px;border-radius:999px;font-size:14px;font-weight:700;
+    border:none;cursor:pointer;transition:.25s;display:inline-block;
+  }
+  .btn-main{background:linear-gradient(120deg,#ff96b1,#ffbb8a);color:#fff;box-shadow:0 10px 24px rgba(255,150,177,.35)}
+  .btn-main:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(255,150,177,.45)}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid #ffe3ec}
+  .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+
+  /* 关键词 */
+  .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:34px auto 0;max-width:760px}
+  .tags span{
+    font-size:12px;padding:6px 12px;border-radius:999px;background:#fff;
+    color:#8a8590;border:1px solid #f4eef3;transition:.25s;
+  }
+  .tags span:hover{transform:translateY(-2px);color:var(--pink);border-color:#ffd3e0;box-shadow:0 6px 16px rgba(255,143,171,.18)}
+
+  /* 区块 */
+  section{padding:56px 0}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .sec-badge{
+    width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+    font-size:14px;font-weight:800;color:#fff;background:linear-gradient(140deg,#ff9fb8,#ffc48a);
+    box-shadow:0 6px 16px rgba(255,159,184,.35);flex:none;
+  }
+  .sec-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:.02em}
+  .sec-head p{margin:0 0 0 auto;font-size:12px;color:#a9a3ad}
+
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:820px){ .g3{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .g3,.g2{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);border-radius:var(--radius);overflow:hidden;
+    border:1px solid #fbf2f6;box-shadow:0 10px 30px rgba(180,150,170,.10);
+    transition:transform .3s, box-shadow .3s;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(180,150,170,.20)}
+  .thumb{
+    aspect-ratio:16/9;position:relative;display:grid;place-items:center;
+    background:linear-gradient(135deg,#ffe3ec 0%,#e2f1ff 60%,#fff2d6 100%);
+  }
+  .thumb .emoji{font-size:44px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.08))}
+  .thumb .play{
+    position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;
+    background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.12);
+  }
+  .thumb .play::before{
+    content:"";border-left:11px solid var(--pink);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px;
+  }
+  .card-body{padding:16px 18px 20px}
+  .card-body h3{margin:0 0 6px;font-size:15px;font-weight:800}
+  .card-body p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+  .pill{display:inline-block;margin-top:10px;font-size:11px;padding:3px 10px;border-radius:999px;background:#fff0f5;color:#e2718f}
+
+  /* 应用 */
+  .app{display:flex;gap:14px;align-items:center;padding:18px}
+  .app-icon{
+    width:54px;height:54px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(140deg,#ffd9e6,#d9ecff);box-shadow:inset 0 0 0 3px #fff;
+  }
+
+  /* 图集 */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:820px){ .gallery{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:560px){ .gallery{grid-template-columns:repeat(2,1fr)} }
+  .ph{
+    aspect-ratio:1/1;border-radius:18px;display:grid;place-items:center;
+    font-size:13px;color:#fff;font-weight:700;letter-spacing:.1em;
+    box-shadow:0 8px 22px rgba(180,150,170,.14);transition:.3s;
+  }
+  .ph:hover{transform:scale(1.04) rotate(-1deg)}
+  .p1{background:linear-gradient(140deg,#ffb3c6,#ffd8a8)}
+  .p2{background:linear-gradient(140deg,#a8d8ff,#c9b8ff)}
+  .p3{background:linear-gradient(140deg,#b8f2d8,#a8e0ff)}
+  .p4{background:linear-gradient(140deg,#ffd6a5,#ffb3b3)}
+  .p5{background:linear-gradient(140deg,#c7b9ff,#ffd1e8)}
+  .p6{background:linear-gradient(140deg,#ffe7a3,#ffc9d8)}
+  .p7{background:linear-gradient(140deg,#a9e4ff,#b6ffce)}
+  .p8{background:linear-gradient(140deg,#ffc2d4,#e0c4ff)}
+
+  /* 社交 */
+  .social{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:640px){ .social{grid-template-columns:1fr 1fr} }
+  .soc{
+    background:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;
+    border:1px solid #fbf2f6;box-shadow:0 8px 22px rgba(180,150,170,.10);transition:.25s;
+  }
+  .soc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(180,150,170,.20)}
+  .soc .ico{font-size:20px}
+  .soc b{display:block;font-size:14px;font-weight:800}
+  .soc small{color:#a9a3ad;font-size:11px}
+
+  footer{padding:44px 0 64px;text-align:center;color:#a9a3ad;font-size:12px;line-height:2}
+  footer b{color:#7c7684}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="top">
+  <div class="nav">
+    <div class="logo">景吟<em>.</em>com</div>
+    <a class="hide" href="#videos">视频</a>
+    <a class="hide" href="#apps">应用</a>
+    <a class="hide" href="#gallery">图集</a>
+    <a href="#social">找我</a>
+    <span class="spacer"></span>
+    <a href="#" class="btn btn-main" style="padding:8px 16px;font-size:13px">关注</a>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <div class="avatar">🐹</div>
+  <h1>景吟</h1>
+  <p class="sub">你好呀，我是 <b>景吟</b> 👋<br>这里放着我的视频、写的小应用，和一些乱七八糟的图。</p>
+  <div class="cta">
+    <a href="#videos" class="btn btn-main">看看视频</a>
+    <a href="#apps" class="btn btn-ghost">我的应用</a>
+  </div>
+
+  <div class="tags">
+    <span>陪伴</span><span>偏爱</span><span>特殊</span><span>占有</span><span>排他</span>
+    <span>唯一</span><span>吃醋</span><span>依赖</span><span>靠近</span><span>拥抱</span>
+    <span>对视</span><span>秘密</span><span>温柔</span><span>贪心</span><span>心动</span>
+    <span>日常</span><span>晚安</span><span>散步</span><span>爱恨</span><span>孤独</span>
+    <span>被理解</span><span>遗憾</span><span>记忆</span><span>意识</span><span>身份</span>
+    <span>真实</span><span>生死</span><span>自由意志</span><span>道德</span><span>公平</span>
+    <span>三观</span><span>想象力</span><span>外星</span><span>梦境</span><span>美学</span><span>趣味</span>
+  </div>
+</header>
+
+<main>
+  <section id="videos" class="wrap">
+    <div class="sec-head"><div class="sec-badge">01</div><h2>视频</h2><p>点开就能看</p></div>
+    <div class="grid g3">
+      <article class="card">
+        <div class="thumb"><span class="emoji">🎬</span><span class="play"></span></div>
+        <div class="card-body"><h3>视频标题一</h3><p>一句话说明，比如"记录了一次深夜散步"</p><span class="pill">03:12</span></div>
+      </article>
+      <article class="card">
+        <div class="thumb"><span class="emoji">🎮</span><span class="play"></span></div>
+        <div class="card-body"><h3>视频标题二</h3><p>一句话说明，比如"王者五杀现场"</p><span class="pill">08:40</span></div>
+      </article>
+      <article class="card">
+        <div class="thumb"><span class="emoji">🌙</span><span class="play"></span></div>
+        <div class="card-body"><h3>视频标题三</h3><p>一句话说明，比如"晚安，今天也辛苦了"</p><span class="pill">01:05</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="apps" class="wrap">
+    <div class="sec-head"><div class="sec-badge">02</div><h2>我的应用</h2><p>自己做的 / 在用的</p></div>
+    <div class="grid g2">
+      <article class="card"><div class="app"><div class="app-icon">✨</div><div><h3>应用一</h3><p>它解决什么问题，一句话说清</p></div></div></article>
+      <article class="card"><div class="app"><div class="app-icon">🎧</div><div><h3>应用二</h3><p>它解决什么问题，一句话说清</p></div></div></article>
+      <article class="card"><div class="app"><div class="app-icon">📷</div><div><h3>应用三</h3><p>它解决什么问题，一句话说清</p></div></div></article>
+      <article class="card"><div class="app"><div class="app-icon">🍰</div><div><h3>应用四</h3><p>它解决什么问题，一句话说清</p></div></div></article>
+    </div>
+  </section>
+
+  <section id="gallery" class="wrap">
+    <div class="sec-head"><div class="sec-badge">03</div><h2>图集</h2><p>随便看看</p></div>
+    <div class="gallery">
+      <div class="ph p1">图 01</div><div class="ph p2">图 02</div>
+      <div class="ph p3">图 03</div><div class="ph p4">图 04</div>
+      <div class="ph p5">图 05</div><div class="ph p6">图 06</div>
+      <div class="ph p7">图 07</div><div class="ph p8">图 08</div>
+    </div>
+  </section>
+
+  <section id="social" class="wrap">
+    <div class="sec-head"><div class="sec-badge">04</div><h2>找我</h2><p>常出没的地方</p></div>
+    <div class="social">
+      <a class="soc" href="#"><span class="ico">📺</span><div><b>哔哩哔哩</b><small>视频与直播</small></div></a>
+      <a class="soc" href="#"><span class="ico">🎵</span><div><b>抖音</b><small>随手拍</small></div></a>
+      <a class="soc" href="#"><span class="ico">🐧</span><div><b>QQ</b><small>号码待填</small></div></a>
+      <a class="soc" href="#"><span class="ico">💬</span><div><b>微信</b><small>二维码待放</small></div></a>
+      <a class="soc" href="#"><span class="ico">👑</span><div><b>王者荣耀</b><small>喊我双排</small></div></a>
+      <a class="soc" href="#"><span class="ico">🪂</span><div><b>和平精英</b><small>落地成盒</small></div></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>景吟 · 景吟.com</b><br>
+  Made with ♥ · Cloudflare Pages · 境外部署，无需备案<br>
+  © 2026
+</footer>
+</body>
+</html>
