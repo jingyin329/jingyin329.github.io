@@ -3,262 +3,475 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>景吟 · 景吟.com</title>
+<title>景吟的个人主页</title>
 <meta name="description" content="景吟的个人主页 —— 视频、应用、图集。">
+<meta name="theme-color" content="#f4f6ff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="景吟的个人主页">
+<meta property="og:description" content="景吟的个人主页 —— 视频、应用、图集。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐹%3C/text%3E%3C/svg%3E">
 <style>
-  :root{
-    --pink:#ff8fab; --pink-soft:#ffd9e2;
-    --blue:#7cc7ff; --blue-soft:#d9edff;
-    --yellow:#ffd166; --mint:#8ee3c1;
-    --ink:#2b2b33; --ink-2:#6d6a75;
-    --card:#ffffff; --line:#f0e9ee;
-    --radius:24px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;color:var(--ink);
-    background:
-      radial-gradient(70% 50% at 12% 0%, #ffe9f0 0%, transparent 60%),
-      radial-gradient(60% 45% at 88% 8%, #e6f3ff 0%, transparent 60%),
-      linear-gradient(180deg,#fffdfd 0%, #fbf9ff 100%);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;overflow-x:hidden;
-  }
-  a{color:inherit;text-decoration:none}
-  .wrap{width:min(1080px,100% - 36px);margin-inline:auto}
+:root{--bg:#f4f6ff;--ink:#141a3c;--ink-2:#5b6385;--blue:#2458f0;--blue-ink:#1b3fb8;--soft:#e2eaff;--panel:#eceffa;--yellow:#ffe27a}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+body::before{content:"";position:absolute;inset:0 0 auto;height:640px;z-index:-1;background:radial-gradient(#cfd6f2 1.3px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
 
-  /* 漂浮装饰 */
-  .blob{position:fixed;border-radius:50%;filter:blur(40px);opacity:.55;z-index:-1;animation:float 9s ease-in-out infinite}
-  .b1{width:280px;height:280px;background:#ffd3e0;top:-60px;left:-60px}
-  .b2{width:240px;height:240px;background:#cfe8ff;top:120px;right:-80px;animation-delay:2s}
-  .b3{width:200px;height:200px;background:#fff0c9;bottom:10%;left:-60px;animation-delay:4s}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:800;line-height:1.6;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:transform .2s,box-shadow .2s,background-color .2s,color .2s}
+.btn small{font-size:12px;font-weight:600;opacity:.9}
+.btn-main{background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(36,88,240,.28)}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(36,88,240,.36)}
+.btn-soft{background:var(--soft);color:var(--blue-ink)}
+.btn-soft:hover{background:#d3e0ff}
+.btn.down{scale:.95;transition:scale .1s ease-out,transform .2s,box-shadow .2s,background-color .2s,color .2s}
 
-  /* 顶栏 */
-  .top{position:sticky;top:12px;z-index:30;padding:0 18px}
-  .nav{
-    max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;
-    background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
-    border:1px solid #fff;border-radius:999px;padding:10px 18px;
-    box-shadow:0 8px 30px rgba(255,143,171,.14);
-  }
-  .logo{font-weight:800;letter-spacing:.04em;font-size:16px}
-  .logo em{font-style:normal;color:var(--pink)}
-  .nav a{font-size:13px;color:var(--ink-2);padding:6px 10px;border-radius:999px;transition:.2s}
-  .nav a:hover{background:#fff0f5;color:var(--pink)}
-  .nav .spacer{margin-left:auto}
-  @media (max-width:560px){ .nav .hide{display:none} }
+/* 顶栏：悬浮胶囊 */
+.top{position:sticky;top:max(12px,env(safe-area-inset-top));z-index:30;padding:0 16px}
+.nav{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:8px;box-shadow:0 10px 30px rgba(36,88,240,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;padding-right:10px}
+.logo i{font-style:normal;width:40px;height:40px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.nav a:not(.btn){font-size:14px;font-weight:600;color:var(--ink-2);padding:8px 12px;border-radius:999px;transition:background-color .2s,color .2s}
+.nav a:not(.btn):hover{background:var(--soft);color:var(--blue)}
+.nav .btn{margin-left:auto;padding:10px 20px;font-size:14px}
+@media (max-width:560px){.hide{display:none}}
 
-  /* 首屏 */
-  .hero{padding:58px 0 30px;text-align:center}
-  .avatar{
-    width:104px;height:104px;border-radius:50%;margin:0 auto 20px;
-    background:linear-gradient(140deg,#ffd7e3,#d9ecff);
-    display:grid;place-items:center;font-size:40px;
-    box-shadow:0 14px 34px rgba(255,143,171,.28), inset 0 0 0 6px #fff;
-    animation:bounce 3.6s ease-in-out infinite;
-  }
-  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-  h1{
-    margin:0;font-size:clamp(42px,10vw,76px);font-weight:900;letter-spacing:.04em;line-height:1.05;
-    background:linear-gradient(120deg,#ff8fab 0%,#ffb26b 45%,#7cc7ff 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 6px 18px rgba(255,143,171,.25));
-  }
-  .sub{margin-top:14px;color:var(--ink-2);font-size:15px;line-height:1.9}
-  .sub b{color:var(--ink)}
-  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-  .btn{
-    padding:12px 24px;border-radius:999px;font-size:14px;font-weight:700;
-    border:none;cursor:pointer;transition:.25s;display:inline-block;
-  }
-  .btn-main{background:linear-gradient(120deg,#ff96b1,#ffbb8a);color:#fff;box-shadow:0 10px 24px rgba(255,150,177,.35)}
-  .btn-main:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(255,150,177,.45)}
-  .btn-ghost{background:#fff;color:var(--ink);border:2px solid #ffe3ec}
-  .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+/* 首屏 */
+.hero{padding:52px 0 16px;max-width:780px;margin-left:max(16px,calc((100% - 1080px)/2))}
+h1{margin:0;font-size:clamp(46px,13vw,88px);font-weight:900;line-height:1.18}
+mark{background:linear-gradient(transparent 60%,var(--yellow) 60% 90%,transparent 90%);color:inherit;padding:0 .06em}
+.sub{margin:22px 0 0;font-size:clamp(16px,4.4vw,20px);color:var(--ink-2)}
+.sub b{color:var(--blue)}
+.feat{display:flex;gap:20px;align-items:center;margin-top:30px}
+.tile{width:112px;height:112px;flex:none;border-radius:30px;background:#fff;display:grid;place-items:center;font-size:52px;transform:rotate(-3deg);box-shadow:0 12px 30px rgba(36,88,240,.10)}
+.feat h3{margin:0;font-size:24px;font-weight:900;color:var(--blue)}
+.feat p{margin:2px 0 12px;font-size:14px;color:var(--ink-2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta .btn{padding:10px 18px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.tags button{position:relative;font:inherit;font-size:13px;line-height:1.6;padding:6px 13px;border:0;border-radius:999px;background:#fff;color:var(--ink-2);box-shadow:0 2px 8px rgba(36,88,240,.05);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:background-color .25s,color .25s,box-shadow .25s}
+.tags button.on{background:var(--tbg);color:var(--tfg);box-shadow:0 6px 16px rgba(36,88,240,.14)}
+.tags button.pop{z-index:2}
+.fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform,opacity}
 
-  /* 关键词 */
-  .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:34px auto 0;max-width:760px}
-  .tags span{
-    font-size:12px;padding:6px 12px;border-radius:999px;background:#fff;
-    color:#8a8590;border:1px solid #f4eef3;transition:.25s;
-  }
-  .tags span:hover{transform:translateY(-2px);color:var(--pink);border-color:#ffd3e0;box-shadow:0 6px 16px rgba(255,143,171,.18)}
+/* 区块 */
+section{padding:40px 0;scroll-margin-top:20px}
+.panel{background:var(--panel);border-radius:32px;padding:22px}
+.h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.h i{font-style:normal;width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.h h2{margin:0;font-size:26px;font-weight:900}
+.h p{margin:0 0 0 auto;font-size:13px;color:var(--ink-2)}
+.big{text-align:center;margin-bottom:28px}
+.big h2{margin:0;font-size:clamp(34px,9vw,56px);font-weight:900;line-height:1.2}
+.big p{margin:8px 0 0;font-size:15px;color:var(--ink-2)}
 
-  /* 区块 */
-  section{padding:56px 0}
-  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
-  .sec-badge{
-    width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
-    font-size:14px;font-weight:800;color:#fff;background:linear-gradient(140deg,#ff9fb8,#ffc48a);
-    box-shadow:0 6px 16px rgba(255,159,184,.35);flex:none;
-  }
-  .sec-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:.02em}
-  .sec-head p{margin:0 0 0 auto;font-size:12px;color:#a9a3ad}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:22px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(36,88,240,.12)}
+.thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#e6ecff,#f5f7ff)}
+.play{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.play::before{content:"";border-left:11px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.cb{padding:14px 16px 18px}
+.cb h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.cb p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.7}
+.pill{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--blue-ink)}
 
-  .grid{display:grid;gap:18px}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  @media (max-width:820px){ .g3{grid-template-columns:1fr 1fr} }
-  @media (max-width:560px){ .g3,.g2{grid-template-columns:1fr} }
+/* 应用：彩色图标 + 文字行 */
+.list{display:grid;grid-template-columns:1fr 1fr;gap:22px 32px}
+@media (max-width:640px){.list{grid-template-columns:1fr}}
+.app{display:flex;align-items:center;gap:14px}
+.app i{font-style:normal;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:24px;flex:none;background:#efe6ff}
+.app:nth-child(2) i{background:#dfeaff}
+.app:nth-child(3) i{background:#ffe8d4}
+.app:nth-child(4) i{background:#ffe1ec}
+.app h3{margin:0;font-size:17px;font-weight:800}
+.app p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
 
-  .card{
-    background:var(--card);border-radius:var(--radius);overflow:hidden;
-    border:1px solid #fbf2f6;box-shadow:0 10px 30px rgba(180,150,170,.10);
-    transition:transform .3s, box-shadow .3s;
-  }
-  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(180,150,170,.20)}
-  .thumb{
-    aspect-ratio:16/9;position:relative;display:grid;place-items:center;
-    background:linear-gradient(135deg,#ffe3ec 0%,#e2f1ff 60%,#fff2d6 100%);
-  }
-  .thumb .emoji{font-size:44px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.08))}
-  .thumb .play{
-    position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;
-    background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.12);
-  }
-  .thumb .play::before{
-    content:"";border-left:11px solid var(--pink);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px;
-  }
-  .card-body{padding:16px 18px 20px}
-  .card-body h3{margin:0 0 6px;font-size:15px;font-weight:800}
-  .card-body p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.75}
-  .pill{display:inline-block;margin-top:10px;font-size:11px;padding:3px 10px;border-radius:999px;background:#fff0f5;color:#e2718f}
+/* 图集：合集卡片堆叠 */
+.stack{display:grid;width:min(340px,100%);margin:0 auto;padding-bottom:48px;scroll-margin-top:96px}
+.stack:focus-visible{outline:3px solid var(--blue);outline-offset:8px;border-radius:40px}
+.album{--k:0;grid-area:1/1;background:#fff;border:3px solid var(--ink);border-radius:36px;padding:14px 14px 24px;text-align:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform-origin:50% 100%;transform:translateY(calc(var(--k)*18px)) scale(calc(1 - var(--k)*.06));transition:transform .32s cubic-bezier(.2,.9,.3,1.08),opacity .25s,scale .2s;box-shadow:0 14px 30px rgba(36,88,240,.10)}
+.album.far{opacity:0;pointer-events:none}
+.album.drag{transition:none;cursor:grabbing}
+.album.hold{scale:.97}
+.stack.locked .album{pointer-events:none}
+.cover{aspect-ratio:4/3;border:3px solid var(--ink);border-radius:26px;overflow:hidden;background:linear-gradient(135deg,var(--c1,#c8ecd0),var(--c2,#f1f3bb));display:grid;place-items:center;font-size:48px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.album h3{margin:16px 0 2px;font-size:24px;font-weight:900}
+.album p{margin:0;font-size:15px;color:var(--ink-2)}
+.hint{margin:6px 0 0;text-align:center;font-size:13px;color:var(--ink-2)}
+.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
+.drawer.open{grid-template-rows:1fr;transition-duration:.55s;transition-timing-function:cubic-bezier(.3,.8,.3,1)}
+.drawer-in{min-height:0;overflow:hidden}
+.pics{display:grid;gap:14px;width:min(420px,100%);margin:0 auto;padding:20px 0 4px}
+.pics>*{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:3px solid var(--ink);border-radius:26px;background:linear-gradient(135deg,var(--c1,#c8ecd0),var(--c2,#f1f3bb));opacity:0;transform:translateY(-16px);transition:opacity .2s ease,transform .3s ease;transition-delay:calc((var(--n) - 1 - var(--i))*30ms)}
+.drawer.open .pics>*{opacity:1;transform:none;transition:opacity .4s ease,transform .5s ease;transition-delay:calc(var(--i)*100ms + 150ms)}
+.pic::before{content:"🖼️";display:grid;place-items:center;height:100%;font-size:40px}
+.shut{display:flex;justify-content:center;padding:18px 0 6px}
 
-  /* 应用 */
-  .app{display:flex;gap:14px;align-items:center;padding:18px}
-  .app-icon{
-    width:54px;height:54px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:24px;
-    background:linear-gradient(140deg,#ffd9e6,#d9ecff);box-shadow:inset 0 0 0 3px #fff;
-  }
+/* 找我 */
+.band{background:linear-gradient(#eceffa,#e6ebfb);margin-top:24px;padding:56px 0 64px}
+.lead{margin:0;font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.25}
+.band .sub{margin-top:10px}
+.pills{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 
-  /* 图集 */
-  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  @media (max-width:820px){ .gallery{grid-template-columns:repeat(3,1fr)} }
-  @media (max-width:560px){ .gallery{grid-template-columns:repeat(2,1fr)} }
-  .ph{
-    aspect-ratio:1/1;border-radius:18px;display:grid;place-items:center;
-    font-size:13px;color:#fff;font-weight:700;letter-spacing:.1em;
-    box-shadow:0 8px 22px rgba(180,150,170,.14);transition:.3s;
-  }
-  .ph:hover{transform:scale(1.04) rotate(-1deg)}
-  .p1{background:linear-gradient(140deg,#ffb3c6,#ffd8a8)}
-  .p2{background:linear-gradient(140deg,#a8d8ff,#c9b8ff)}
-  .p3{background:linear-gradient(140deg,#b8f2d8,#a8e0ff)}
-  .p4{background:linear-gradient(140deg,#ffd6a5,#ffb3b3)}
-  .p5{background:linear-gradient(140deg,#c7b9ff,#ffd1e8)}
-  .p6{background:linear-gradient(140deg,#ffe7a3,#ffc9d8)}
-  .p7{background:linear-gradient(140deg,#a9e4ff,#b6ffce)}
-  .p8{background:linear-gradient(140deg,#ffc2d4,#e0c4ff)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{padding:36px 16px calc(56px + env(safe-area-inset-bottom));text-align:center;color:var(--ink-2);font-size:13px;line-height:2}
+footer p{margin:18px 0 0}
+footer b{color:var(--ink)}
 
-  /* 社交 */
-  .social{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  @media (max-width:640px){ .social{grid-template-columns:1fr 1fr} }
-  .soc{
-    background:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;
-    border:1px solid #fbf2f6;box-shadow:0 8px 22px rgba(180,150,170,.10);transition:.25s;
-  }
-  .soc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(180,150,170,.20)}
-  .soc .ico{font-size:20px}
-  .soc b{display:block;font-size:14px;font-weight:800}
-  .soc small{color:#a9a3ad;font-size:11px}
-
-  footer{padding:44px 0 64px;text-align:center;color:#a9a3ad;font-size:12px;line-height:2}
-  footer b{color:#7c7684}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-
 <div class="top">
-  <div class="nav">
-    <div class="logo">景吟<em>.</em>com</div>
+  <nav class="nav" aria-label="主导航">
+    <div class="logo"><i aria-hidden="true">🐹</i>景吟</div>
     <a class="hide" href="#videos">视频</a>
     <a class="hide" href="#apps">应用</a>
     <a class="hide" href="#gallery">图集</a>
-    <a href="#social">找我</a>
-    <span class="spacer"></span>
-    <a href="#" class="btn btn-main" style="padding:8px 16px;font-size:13px">关注</a>
-  </div>
+    <a href="#social" class="btn btn-main">找我</a>
+  </nav>
 </div>
 
-<header class="hero wrap">
-  <div class="avatar">🐹</div>
-  <h1>景吟</h1>
-  <p class="sub">你好呀，我是 <b>景吟</b> 👋<br>这里放着我的视频、写的小应用，和一些乱七八糟的图。</p>
-  <div class="cta">
-    <a href="#videos" class="btn btn-main">看看视频</a>
-    <a href="#apps" class="btn btn-ghost">我的应用</a>
+<header class="hero">
+  <h1>你好呀，我是<br><mark>景吟</mark></h1>
+  <p class="sub">这里放着我的<b>视频</b>、一些喜欢的<b>游戏</b>，和一些乱七八糟的图 👋</p>
+  <div class="feat">
+    <div class="tile" aria-hidden="true">🐹</div>
+    <div>
+      <h3>景吟</h3>
+      <p>视频、应用、图集</p>
+      <div class="cta"><a href="#videos" class="btn btn-main">看看视频</a><a href="#apps" class="btn btn-soft">我的应用</a></div>
+    </div>
   </div>
-
   <div class="tags">
-    <span>陪伴</span><span>偏爱</span><span>特殊</span><span>占有</span><span>排他</span>
-    <span>唯一</span><span>吃醋</span><span>依赖</span><span>靠近</span><span>拥抱</span>
-    <span>对视</span><span>秘密</span><span>温柔</span><span>贪心</span><span>心动</span>
-    <span>日常</span><span>晚安</span><span>散步</span><span>爱恨</span><span>孤独</span>
-    <span>被理解</span><span>遗憾</span><span>记忆</span><span>意识</span><span>身份</span>
-    <span>真实</span><span>生死</span><span>自由意志</span><span>道德</span><span>公平</span>
-    <span>三观</span><span>想象力</span><span>外星</span><span>梦境</span><span>美学</span><span>趣味</span>
+    <button type="button" aria-pressed="false">陪伴</button><button type="button" aria-pressed="false">偏爱</button><button type="button" aria-pressed="false">特殊</button><button type="button" aria-pressed="false">占有</button><button type="button" aria-pressed="false">排他</button>
+    <button type="button" aria-pressed="false">唯一</button><button type="button" aria-pressed="false">吃醋</button><button type="button" aria-pressed="false">依赖</button><button type="button" aria-pressed="false">靠近</button><button type="button" aria-pressed="false">拥抱</button>
+    <button type="button" aria-pressed="false">对视</button><button type="button" aria-pressed="false">秘密</button><button type="button" aria-pressed="false">温柔</button><button type="button" aria-pressed="false">贪心</button><button type="button" aria-pressed="false">心动</button>
+    <button type="button" aria-pressed="false">日常</button><button type="button" aria-pressed="false">晚安</button><button type="button" aria-pressed="false">散步</button><button type="button" aria-pressed="false">爱恨</button><button type="button" aria-pressed="false">孤独</button>
+    <button type="button" aria-pressed="false">被理解</button><button type="button" aria-pressed="false">遗憾</button><button type="button" aria-pressed="false">记忆</button><button type="button" aria-pressed="false">意识</button><button type="button" aria-pressed="false">身份</button>
+    <button type="button" aria-pressed="false">真实</button><button type="button" aria-pressed="false">生死</button><button type="button" aria-pressed="false">自由意志</button><button type="button" aria-pressed="false">道德</button><button type="button" aria-pressed="false">公平</button>
+    <button type="button" aria-pressed="false">三观</button><button type="button" aria-pressed="false">想象力</button><button type="button" aria-pressed="false">外星</button><button type="button" aria-pressed="false">梦境</button><button type="button" aria-pressed="false">美学</button><button type="button" aria-pressed="false">趣味</button>
   </div>
 </header>
 
 <main>
   <section id="videos" class="wrap">
-    <div class="sec-head"><div class="sec-badge">01</div><h2>视频</h2><p>点开就能看</p></div>
-    <div class="grid g3">
-      <article class="card">
-        <div class="thumb"><span class="emoji">🎬</span><span class="play"></span></div>
-        <div class="card-body"><h3>视频标题一</h3><p>一句话说明，比如"记录了一次深夜散步"</p><span class="pill">03:12</span></div>
-      </article>
-      <article class="card">
-        <div class="thumb"><span class="emoji">🎮</span><span class="play"></span></div>
-        <div class="card-body"><h3>视频标题二</h3><p>一句话说明，比如"王者五杀现场"</p><span class="pill">08:40</span></div>
-      </article>
-      <article class="card">
-        <div class="thumb"><span class="emoji">🌙</span><span class="play"></span></div>
-        <div class="card-body"><h3>视频标题三</h3><p>一句话说明，比如"晚安，今天也辛苦了"</p><span class="pill">01:05</span></div>
-      </article>
+    <div class="panel">
+      <div class="h"><i aria-hidden="true">▶</i><h2>视频</h2><p>点开就能看</p></div>
+      <div class="grid">
+        <article class="card"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题一</h3><p>一句话说明，比如“记录了一次深夜散步”</p><span class="pill">03:12</span></div></article>
+        <article class="card"><div class="thumb"><span aria-hidden="true">🎮</span><span class="play"></span></div><div class="cb"><h3>视频标题二</h3><p>一句话说明，比如“王者五杀现场”</p><span class="pill">08:40</span></div></article>
+        <article class="card"><div class="thumb"><span aria-hidden="true">🌙</span><span class="play"></span></div><div class="cb"><h3>视频标题三</h3><p>一句话说明，比如“晚安，今天也辛苦了”</p><span class="pill">01:05</span></div></article>
+      </div>
     </div>
   </section>
 
   <section id="apps" class="wrap">
-    <div class="sec-head"><div class="sec-badge">02</div><h2>我的应用</h2><p>自己做的 / 在用的</p></div>
-    <div class="grid g2">
-      <article class="card"><div class="app"><div class="app-icon">✨</div><div><h3>应用一</h3><p>它解决什么问题，一句话说清</p></div></div></article>
-      <article class="card"><div class="app"><div class="app-icon">🎧</div><div><h3>应用二</h3><p>它解决什么问题，一句话说清</p></div></div></article>
-      <article class="card"><div class="app"><div class="app-icon">📷</div><div><h3>应用三</h3><p>它解决什么问题，一句话说清</p></div></div></article>
-      <article class="card"><div class="app"><div class="app-icon">🍰</div><div><h3>应用四</h3><p>它解决什么问题，一句话说清</p></div></div></article>
+    <div class="big"><h2>我的应用</h2><p>喜欢的游戏 / 在用的应用</p></div>
+    <div class="list">
+      <article class="app"><i aria-hidden="true">✨</i><div><h3>应用一</h3><p>它解决什么问题，一句话说清</p></div></article>
+      <article class="app"><i aria-hidden="true">🎧</i><div><h3>应用二</h3><p>它解决什么问题，一句话说清</p></div></article>
+      <article class="app"><i aria-hidden="true">📷</i><div><h3>应用三</h3><p>它解决什么问题，一句话说清</p></div></article>
+      <article class="app"><i aria-hidden="true">🍰</i><div><h3>应用四</h3><p>它解决什么问题，一句话说清</p></div></article>
     </div>
   </section>
 
   <section id="gallery" class="wrap">
-    <div class="sec-head"><div class="sec-badge">03</div><h2>图集</h2><p>随便看看</p></div>
-    <div class="gallery">
-      <div class="ph p1">图 01</div><div class="ph p2">图 02</div>
-      <div class="ph p3">图 03</div><div class="ph p4">图 04</div>
-      <div class="ph p5">图 05</div><div class="ph p6">图 06</div>
-      <div class="ph p7">图 07</div><div class="ph p8">图 08</div>
+    <div class="big"><h2>图集</h2><p>随便看看</p></div>
+    <!-- 合集：改 h3 是标题、p 是副标题；封面颜色在 .cover 的 style 里，也可在 .cover 里放 <img src="封面.jpg">。
+         合集里的图放在 template 里：把 .pic 换成 <img src="图片.jpg" alt="说明"> 即可。想加合集就复制一整块 article.album。 -->
+    <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
+    <article class="album">
+      <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb">🌿</div>
+      <h3>合集一</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff">🌊</div>
+      <h3>合集二</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#ffd6e6;--c2:#ffe9c9">🌸</div>
+      <h3>合集三</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#c9f2e1;--c2:#cfe0ff">🌙</div>
+      <h3>合集四</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    </div>
+    <p class="hint">左右划动换合集，长按打开</p>
+    <div class="drawer" id="drawer" inert>
+      <div class="drawer-in">
+        <div class="pics" id="pics"></div>
+        <div class="shut"><button type="button" class="btn btn-soft" id="shut">↑ 收起</button></div>
+      </div>
     </div>
   </section>
 
-  <section id="social" class="wrap">
-    <div class="sec-head"><div class="sec-badge">04</div><h2>找我</h2><p>常出没的地方</p></div>
-    <div class="social">
-      <a class="soc" href="#"><span class="ico">📺</span><div><b>哔哩哔哩</b><small>视频与直播</small></div></a>
-      <a class="soc" href="#"><span class="ico">🎵</span><div><b>抖音</b><small>随手拍</small></div></a>
-      <a class="soc" href="#"><span class="ico">🐧</span><div><b>QQ</b><small>号码待填</small></div></a>
-      <a class="soc" href="#"><span class="ico">💬</span><div><b>微信</b><small>二维码待放</small></div></a>
-      <a class="soc" href="#"><span class="ico">👑</span><div><b>王者荣耀</b><small>喊我双排</small></div></a>
-      <a class="soc" href="#"><span class="ico">🪂</span><div><b>和平精英</b><small>落地成盒</small></div></a>
+  <section id="social" class="band">
+    <div class="wrap">
+      <h2 class="lead">找我</h2>
+      <p class="sub">常出没的地方</p>
+      <p class="sr" id="status" role="status" aria-live="polite"></p>
+      <div class="pills" id="contacts" role="group" aria-label="联系方式，点击即可复制">
+        <button type="button" class="btn btn-main" data-copy="UID:1008702689">📺 哔哩哔哩 <small>什么都没有噢~</small></button>
+        <button type="button" class="btn btn-soft" data-copy="61568622212">🎵 抖音 <small>随便发发</small></button>
+        <button type="button" class="btn btn-soft" data-copy="427811958">🐧 QQ <small>咕咕嘎嘎</small></button>
+        <button type="button" class="btn btn-soft" data-copy="不告诉你">💬 微信 <small>不告诉你</small></button>
+        <button type="button" class="btn btn-soft" data-copy="​
+景吟">👑 王者荣耀 <small>喊我双排</small></button>
+        <button type="button" class="btn btn-soft" data-copy="你的爱太虚伪">🪂 和平精英 <small>落地成盒</small></button>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <b>景吟 · 景吟.com</b><br>
-  Made with ♥ · Cloudflare Pages · 境外部署，无需备案<br>
-  © 2026
+  <a href="#top" class="btn btn-soft">↑ 回到顶部</a>
+  <p><b>景吟</b><br>Made with ♥ · 境外部署，无需备案<br>© 2026</p>
 </footer>
+<script>
+(function(){
+  var box=document.getElementById('contacts'),st=document.getElementById('status');
+  function copy(t){
+    var a=document.createElement('textarea');
+    a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    a.remove();
+    if(ok)return Promise.resolve(true);
+    return navigator.clipboard?navigator.clipboard.writeText(t).then(function(){return true},function(){return false}):Promise.resolve(false);
+  }
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-copy]');if(!b)return;
+    var t=b.dataset.copy;
+    box.querySelectorAll('button').forEach(function(x){
+      x.classList.toggle('btn-main',x===b);x.classList.toggle('btn-soft',x!==b);
+      var o=x.querySelector('small');if(o.dataset.t)o.textContent=o.dataset.t;
+    });
+    var s=b.querySelector('small');
+    if(!s.dataset.t){s.dataset.t=s.textContent;s.style.minWidth=s.offsetWidth+'px'}
+    copy(t).then(function(ok){
+      b.focus({preventScroll:true});
+      if(!ok){prompt('复制失败，请手动复制：',t);return}
+      s.textContent='已复制 ✓';st.textContent='已复制：'+t;
+      clearTimeout(b._t);b._t=setTimeout(function(){s.textContent=s.dataset.t},1800);
+    });
+  });
+
+  // 看看视频 / 我的应用：蓝色高亮跟随最近点的那个（照常跳转）
+  var cta=document.querySelector('.cta');
+  cta.addEventListener('click',function(e){
+    var b=e.target.closest('.btn');if(!b)return;
+    cta.querySelectorAll('.btn').forEach(function(x){x.classList.toggle('btn-main',x===b);x.classList.toggle('btn-soft',x!==b)});
+  });
+
+  // 按压回弹：按下缩到 95%，松手后弹簧式冲过 100% 再回落
+  var rm=matchMedia('(prefers-reduced-motion:reduce)');
+  var SPRING=[
+    {scale:'0.95',easing:'ease-out'},
+    {scale:'1.08',offset:.3,easing:'ease-in-out'},
+    {scale:'0.98',offset:.5,easing:'ease-in-out'},
+    {scale:'1.025',offset:.68,easing:'ease-in-out'},
+    {scale:'0.996',offset:.84,easing:'ease-in-out'},
+    {scale:'1'}
+  ];
+  function settle(b,bounce){
+    b.classList.remove('down');
+    if(rm.matches||!b.animate)return;
+    if(b._a)b._a.cancel();
+    b._a=bounce?b.animate(SPRING,{duration:620,easing:'linear'}):b.animate([{scale:'0.95'},{scale:'1'}],{duration:160,easing:'ease-out'});
+  }
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest&&e.target.closest('.btn');if(!b||rm.matches)return;
+    if(b._a)b._a.cancel();
+    b.classList.add('down');
+    function off(){b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',out);b.removeEventListener('pointerleave',out)}
+    function up(ev){off();var el=document.elementFromPoint(ev.clientX,ev.clientY);settle(b,!!el&&b.contains(el))}
+    function out(){off();settle(b,false)}
+    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',out);b.addEventListener('pointerleave',out);
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.btn');
+    if(b&&e.detail===0)settle(b,true); // 键盘触发
+  });
+
+  // 关键词：点一下放大回弹 + 随机粒子炸开，再点一下恢复
+  var PAL=[
+    {bg:'#cfe0ff',fg:'#1b3fb8',p:'#2458f0'},
+    {bg:'#ffd6e6',fg:'#a3204f',p:'#ff6fa3'},
+    {bg:'#fff0a8',fg:'#6b5200',p:'#ffc800'},
+    {bg:'#c9f2e1',fg:'#0d6b4d',p:'#2fc79a'},
+    {bg:'#e4d9ff',fg:'#4b2fb0',p:'#8e6bff'},
+    {bg:'#ffe0c7',fg:'#9a4a10',p:'#ff8a3d'}
+  ];
+  var POP=[
+    {scale:'1',easing:'ease-out'},
+    {scale:'1.3',offset:.25,easing:'ease-in-out'},
+    {scale:'0.92',offset:.5,easing:'ease-in-out'},
+    {scale:'1.07',offset:.7,easing:'ease-in-out'},
+    {scale:'0.99',offset:.86,easing:'ease-in-out'},
+    {scale:'1'}
+  ];
+  var DIP=[{scale:'1',easing:'ease-in-out'},{scale:'0.88',offset:.4,easing:'ease-in-out'},{scale:'1.04',offset:.75,easing:'ease-in-out'},{scale:'1'}];
+  var fx=document.createElement('div');fx.className='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx);
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function pop(b,k,ms){
+    if(b._a)b._a.cancel();
+    b.classList.add('pop');
+    b._a=b.animate(k,{duration:ms,easing:'linear'});
+    b._a.onfinish=function(){b.classList.remove('pop')};
+  }
+  function burst(b,c){
+    var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,
+        n=Math.round(rnd(10,18)),base=rnd(0,6.283);
+    for(var i=0;i<n;i++){
+      (function(){
+        var a=base+i*6.283/n+rnd(-.25,.25),sz=rnd(4,9),
+            tx=cx+Math.cos(a)*(r.width/2+rnd(16,46))-sz/2,
+            ty=cy+Math.sin(a)*(r.height/2+rnd(16,46))-sz/2,
+            p=document.createElement('i');
+        p.style.cssText='width:'+sz+'px;height:'+sz+'px;background:'+(Math.random()<.7?c.p:PAL[Math.floor(Math.random()*PAL.length)].p);
+        fx.appendChild(p);
+        p.animate([
+          {transform:'translate('+(cx-sz/2)+'px,'+(cy-sz/2)+'px) scale(.3)',opacity:1},
+          {transform:'translate('+tx+'px,'+ty+'px) scale(1)',opacity:1,offset:.6},
+          {transform:'translate('+tx+'px,'+(ty+12)+'px) scale(.2)',opacity:0}
+        ],{duration:rnd(550,850),easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=function(){p.remove()};
+      })();
+    }
+  }
+  document.querySelector('.tags').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var on=!b.classList.contains('on'),go=!rm.matches&&b.animate;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    if(on){
+      var c=PAL[Math.floor(Math.random()*PAL.length)];
+      b.style.setProperty('--tbg',c.bg);b.style.setProperty('--tfg',c.fg);
+      if(go){burst(b,c);pop(b,POP,650)}
+    }else if(go)pop(b,DIP,350);
+  });
+
+  // 图集：合集卡片堆叠 —— 左右划走移到最底，长按展开，点“收起”收回
+  var stack=document.getElementById('stack'),drawer=document.getElementById('drawer'),pics=document.getElementById('pics'),
+      order=[].slice.call(stack.querySelectorAll('.album')),opened=false,hold=0,d=null;
+  var OPEN_POP=[{scale:'0.97'},{scale:'1.05',offset:.4},{scale:'0.99',offset:.7},{scale:'1'}];
+  function layout(say){
+    order.forEach(function(el,i){
+      if(el._f)return;
+      el.style.setProperty('--k',Math.min(i,3));
+      el.style.zIndex=order.length-i;
+      el.classList.toggle('far',i>2);
+      el.setAttribute('aria-hidden',i>0);
+    });
+    if(say)st.textContent='当前合集：'+order[0].querySelector('h3').textContent;
+  }
+  layout();
+  function endDrag(){clearTimeout(hold);if(d){d.el.classList.remove('hold','drag');d=null}}
+  function go(y,ms){
+    y=Math.max(0,y);
+    if(rm.matches||!ms){scrollTo({top:y,left:0,behavior:'instant'});return}
+    var y0=scrollY,t0=performance.now();
+    (function step(t){
+      var k=Math.min(1,(t-t0)/ms);k=1-Math.pow(1-k,3);
+      scrollTo({top:y0+(y-y0)*k,left:0,behavior:'instant'});
+      if(k<1)requestAnimationFrame(step);
+    })(t0);
+  }
+  function fly(el,dir,dy){
+    if(order.length<2||el._f)return;
+    el._f=true;
+    order.push(order.shift());
+    layout(true);
+    el.style.transition='transform .19s cubic-bezier(.3,.6,.5,1),opacity .19s';
+    el.style.transform='translate('+dir*(innerWidth+260)+'px,'+dy+'px) rotate('+dir*24+'deg)';
+    el.style.opacity='0';
+    setTimeout(function(){
+      el._f=false;
+      el.style.transition='none';el.style.transform='';
+      layout();
+      void el.offsetWidth;
+      el.style.transition='';el.style.opacity='';
+    },rm.matches?0:190);
+  }
+  function openAlbum(el){
+    if(opened)return;
+    opened=true;
+    var tpl=el.querySelector('template'),cv=el.querySelector('.cover');
+    pics.style.cssText=(cv&&cv.getAttribute('style'))||'';
+    pics.innerHTML='';
+    if(tpl)pics.appendChild(tpl.content.cloneNode(true));
+    [].forEach.call(pics.children,function(c,i,a){c.style.setProperty('--i',i);c.style.setProperty('--n',a.length)});
+    stack.classList.add('locked');drawer.inert=false;
+    if(!rm.matches&&el.animate)el.animate(OPEN_POP,{duration:420,easing:'linear'});
+    if(navigator.vibrate)navigator.vibrate(12);
+    void pics.offsetHeight;
+    drawer.classList.add('open');
+    go(stack.getBoundingClientRect().top+scrollY-96,380);
+    st.textContent='已展开：'+el.querySelector('h3').textContent;
+  }
+  function closeAlbum(){
+    if(!opened)return;
+    opened=false;
+    drawer.inert=true;drawer.classList.remove('open');stack.classList.remove('locked');
+    var r0=stack.getBoundingClientRect();go(r0.top+scrollY-(innerHeight-r0.height)/2,300);
+    stack.focus({preventScroll:true});
+    st.textContent='已收起';
+  }
+  document.getElementById('shut').addEventListener('click',closeAlbum);
+  stack.addEventListener('pointerdown',function(e){
+    var el=e.target.closest('.album');
+    if(!el||el!==order[0]||el._f||opened||(e.pointerType==='mouse'&&e.button!==0))return;
+    d={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,vx:0,t:Date.now(),drag:false};
+    el.classList.add('hold');
+    hold=setTimeout(function(){if(d&&!d.drag){var x=d.el;endDrag();openAlbum(x)}},500);
+  });
+  stack.addEventListener('pointermove',function(e){
+    if(!d||e.pointerId!==d.id)return;
+    var dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.drag){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+      if(Math.abs(dy)>Math.abs(dx)||order.length<2){endDrag();return}
+      d.drag=true;clearTimeout(hold);
+      d.el.classList.remove('hold');d.el.classList.add('drag');
+      try{d.el.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    var now=Date.now();
+    d.vx=(dx-d.dx)/Math.max(1,now-d.t);d.t=now;d.dx=dx;d.dy=dy;
+    d.el.style.transform='translate('+dx+'px,'+dy*.4+'px) rotate('+dx*.06+'deg)';
+  });
+  stack.addEventListener('pointerup',function(e){
+    if(!d||e.pointerId!==d.id)return;
+    var el=d.el,dx=d.dx,dy=d.dy,drag=d.drag,swipe=drag&&(Math.abs(dx)>70||(Math.abs(d.vx)>.3&&Math.abs(dx)>20));
+    endDrag();
+    if(swipe)fly(el,dx>0?1:-1,dy*.4);
+    else if(drag)el.style.transform='';
+  });
+  stack.addEventListener('pointercancel',function(e){
+    if(!d||e.pointerId!==d.id)return;
+    if(d.drag)d.el.style.transform='';
+    endDrag();
+  });
+  stack.addEventListener('keydown',function(e){
+    if(e.target!==stack)return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbum(order[0])}
+    else if(!opened&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();fly(order[0],e.key==='ArrowRight'?1:-1,-20)}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAlbum()});
+  stack.addEventListener('contextmenu',function(e){e.preventDefault()});
+  stack.addEventListener('dragstart',function(e){e.preventDefault()});
+})();
+</script>
 </body>
 </html>
