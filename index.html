@@ -142,14 +142,6 @@ footer b{color:var(--ink)}
 @keyframes sBlink{50%{opacity:.4}}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* 首页照片墙 */
-.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media (max-width:760px){.photos{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:560px){.photos{grid-template-columns:repeat(2,1fr)}}
-.photos a{display:block;aspect-ratio:1/1;border-radius:18px;overflow:hidden;border:3px solid var(--ink);box-shadow:0 10px 24px rgba(36,88,240,.10);transition:transform .25s,box-shadow .25s}
-.photos a:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(36,88,240,.18)}
-.photos img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -240,25 +232,14 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
     <p class="lib"><a class="btn btn-soft" href="gallery.html">进入图库 →</a></p>
     <!-- 合集：改 h3 是标题、p 是副标题；封面颜色在 .cover 的 style 里，也可在 .cover 里放 <img src="封面.jpg">。
          合集里的图放在 template 里：把 .pic 换成 <img src="图片.jpg" alt="说明"> 即可。想加合集就复制一整块 article.album。 -->
-    <div class="photos">
-      <a href="gallery.html" aria-label="图 01"><img src="img/g1-01.jpg" alt="图 01" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 02"><img src="img/g1-02.jpg" alt="图 02" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 03"><img src="img/g1-03.jpg" alt="图 03" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 04"><img src="img/g1-04.jpg" alt="图 04" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 05"><img src="img/g1-05.jpg" alt="图 05" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 06"><img src="img/g1-06.jpg" alt="图 06" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 07"><img src="img/g1-07.jpg" alt="图 07" loading="lazy"></a>
-      <a href="gallery.html" aria-label="图 08"><img src="img/g1-08.jpg" alt="图 08" loading="lazy"></a>
-    </div>
-    <p class="hint">点任意一张进入图库 · 共 20 张</p>
     <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
     <article class="album">
-      <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb"><img src="img/g1-01.jpg" alt="合集一封面" loading="lazy"></div>
-      <h3>合集一</h3><p>动漫头像 · 共 20 张</p>
-      <template><img class="pic" src="img/g1-01.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-02.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-03.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-04.jpg" alt="" loading="lazy"></template>
+      <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb">🌿</div>
+      <h3>合集一</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
     </article>
     <article class="album">
-      <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff"><img src="img/g1-05.jpg" alt="合集二封面" loading="lazy"></div>
+      <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff">🌊</div>
       <h3>合集二</h3><p>一句话说明 · 共 4 张</p>
       <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
     </article>
@@ -550,8 +531,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   stack.addEventListener('dragstart',function(e){e.preventDefault()});
   }
   [['stack','drawer','pics','shut'],['vstack','vdrawer','vpics','vshut']].forEach(function(a){
-    var els=a.map(function(id){return document.getElementById(id)});
-    if(els.every(Boolean))initStack.apply(null,els);
+    initStack.apply(null,a.map(function(id){return document.getElementById(id)}));
   });
 })();
 </script>
