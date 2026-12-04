@@ -147,6 +147,14 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .shot:hover{transform:translateY(-3px)}
 .shot img{width:100%;height:100%;object-fit:cover}
 
+
+/* 分页增强 */
+.pager .gap{cursor:pointer;letter-spacing:.1em}
+@keyframes pin{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+.pager.expand .btn{animation:pin .32s both}
+.pager .jump{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.pager .jump input{width:66px;padding:8px 10px;border-radius:999px;border:2px solid #e2eaff;background:#fff;color:#141a3c;font:inherit;font-size:14px;text-align:center;-moz-appearance:textfield}
+.pager .jump input::-webkit-outer-spin-button,.pager .jump input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
 <body>
@@ -178,26 +186,121 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 // t 说明　c 合集名（自动生成筛选按钮）　i 缩略图地址（小图，加载快）　u 点开后的大图地址（不填就用 i）
 var PS=24; // 每页显示几张，超过会自动分页
 var ITEMS=[
-  {t:'图 01',c:'合集一',i:'img/g1-01.jpg'},
-  {t:'图 02',c:'合集一',i:'img/g1-02.jpg'},
-  {t:'图 03',c:'合集一',i:'img/g1-03.jpg'},
-  {t:'图 04',c:'合集一',i:'img/g1-04.jpg'},
-  {t:'图 05',c:'合集一',i:'img/g1-05.jpg'},
-  {t:'图 06',c:'合集一',i:'img/g1-06.jpg'},
-  {t:'图 07',c:'合集一',i:'img/g1-07.jpg'},
-  {t:'图 08',c:'合集一',i:'img/g1-08.jpg'},
-  {t:'图 09',c:'合集一',i:'img/g1-09.jpg'},
-  {t:'图 10',c:'合集一',i:'img/g1-10.jpg'},
-  {t:'图 11',c:'合集一',i:'img/g1-11.jpg'},
-  {t:'图 12',c:'合集一',i:'img/g1-12.jpg'},
-  {t:'图 13',c:'合集一',i:'img/g1-13.jpg'},
-  {t:'图 14',c:'合集一',i:'img/g1-14.jpg'},
-  {t:'图 15',c:'合集一',i:'img/g1-15.jpg'},
-  {t:'图 16',c:'合集一',i:'img/g1-16.jpg'},
-  {t:'图 17',c:'合集一',i:'img/g1-17.jpg'},
-  {t:'图 18',c:'合集一',i:'img/g1-18.jpg'},
-  {t:'图 19',c:'合集一',i:'img/g1-19.jpg'},
-  {t:'图 20',c:'合集一',i:'img/g1-20.jpg'}
+  {t:'mmexport1796302489391',c:'合集一',i:'img/a1-01.jpg'},
+  {t:'mmexport1796302490857',c:'合集一',i:'img/a1-02.jpg'},
+  {t:'mmexport1796302493141',c:'合集一',i:'img/a1-03.jpg'},
+  {t:'mmexport1796302494573',c:'合集一',i:'img/a1-04.jpg'},
+  {t:'mmexport1796302495618',c:'合集一',i:'img/a1-05.jpg'},
+  {t:'mmexport1796302496923',c:'合集一',i:'img/a1-06.jpg'},
+  {t:'mmexport1796302499148',c:'合集一',i:'img/a1-07.jpg'},
+  {t:'mmexport1796302499665',c:'合集一',i:'img/a1-08.jpg'},
+  {t:'mmexport1796302500333',c:'合集一',i:'img/a1-09.jpg'},
+  {t:'mmexport1796302500646',c:'合集一',i:'img/a1-10.jpg'},
+  {t:'mmexport1796302501317',c:'合集一',i:'img/a1-11.jpg'},
+  {t:'mmexport1796302501806',c:'合集一',i:'img/a1-12.jpg'},
+  {t:'mmexport1796302583527',c:'合集一',i:'img/a1-13.jpg'},
+  {t:'mmexport1796302583988',c:'合集一',i:'img/a1-14.jpg'},
+  {t:'mmexport1796302584342',c:'合集一',i:'img/a1-15.jpg'},
+  {t:'mmexport1796302585438',c:'合集一',i:'img/a1-16.jpg'},
+  {t:'mmexport1796302585993',c:'合集一',i:'img/a1-17.jpg'},
+  {t:'mmexport1796302586494',c:'合集一',i:'img/a1-18.jpg'},
+  {t:'mmexport1796302587360',c:'合集一',i:'img/a1-19.jpg'},
+  {t:'mmexport1796302587735',c:'合集一',i:'img/a1-20.jpg'},
+  {t:'mmexport1796302588099',c:'合集一',i:'img/a1-21.jpg'},
+  {t:'mmexport1796302588397',c:'合集一',i:'img/a1-22.jpg'},
+  {t:'mmexport1796302588806',c:'合集一',i:'img/a1-23.jpg'},
+  {t:'mmexport1796302589673',c:'合集一',i:'img/a1-24.jpg'},
+  {t:'mmexport1796302590080',c:'合集一',i:'img/a1-25.jpg'},
+  {t:'mmexport1796302590472',c:'合集一',i:'img/a1-26.jpg'},
+  {t:'mmexport1796302590780',c:'合集一',i:'img/a1-27.jpg'},
+  {t:'mmexport1796302591113',c:'合集一',i:'img/a1-28.jpg'},
+  {t:'mmexport1796302592171',c:'合集一',i:'img/a1-29.jpg'},
+  {t:'mmexport1796302592671',c:'合集一',i:'img/a1-30.jpg'},
+  {t:'mmexport1796302594336',c:'合集一',i:'img/a1-31.jpg'},
+  {t:'mmexport1796302594789',c:'合集一',i:'img/a1-32.jpg'},
+  {t:'mmexport1796302595515',c:'合集一',i:'img/a1-33.jpg'},
+  {t:'mmexport1796302596027',c:'合集一',i:'img/a1-34.jpg'},
+  {t:'mmexport1796302634834',c:'合集一',i:'img/a1-35.jpg'},
+  {t:'mmexport1796302635195',c:'合集一',i:'img/a1-36.jpg'},
+  {t:'mmexport1796302635643',c:'合集一',i:'img/a1-37.jpg'},
+  {t:'mmexport1796302636656',c:'合集一',i:'img/a1-38.jpg'},
+  {t:'mmexport1796302637024',c:'合集一',i:'img/a1-39.jpg'},
+  {t:'mmexport1796302637549',c:'合集一',i:'img/a1-40.jpg'},
+  {t:'mmexport1796302637988',c:'合集一',i:'img/a1-41.jpg'},
+  {t:'mmexport1796302638528',c:'合集一',i:'img/a1-42.jpg'},
+  {t:'mmexport1796302638908',c:'合集一',i:'img/a1-43.jpg'},
+  {t:'mmexport1796302639354',c:'合集一',i:'img/a1-44.jpg'},
+  {t:'mmexport1796302639659',c:'合集一',i:'img/a1-45.jpg'},
+  {t:'mmexport1796302640012',c:'合集一',i:'img/a1-46.jpg'},
+  {t:'mmexport1796302640487',c:'合集一',i:'img/a1-47.jpg'},
+  {t:'mmexport1796302640931',c:'合集一',i:'img/a1-48.jpg'},
+  {t:'mmexport1796302641214',c:'合集一',i:'img/a1-49.jpg'},
+  {t:'mmexport1796302641510',c:'合集一',i:'img/a1-50.jpg'},
+  {t:'mmexport1796302641927',c:'合集一',i:'img/a1-51.jpg'},
+  {t:'mmexport1796302642443',c:'合集一',i:'img/a1-52.jpg'},
+  {t:'mmexport1796302642821',c:'合集一',i:'img/a1-53.jpg'},
+  {t:'mmexport1796302643177',c:'合集一',i:'img/a1-54.jpg'},
+  {t:'mmexport1796302643643',c:'合集一',i:'img/a1-55.jpg'},
+  {t:'mmexport1796302644004',c:'合集一',i:'img/a1-56.jpg'},
+  {t:'mmexport1796302647108',c:'合集一',i:'img/a1-57.jpg'},
+  {t:'mmexport1796302647437',c:'合集一',i:'img/a1-58.jpg'},
+  {t:'mmexport1796302647884',c:'合集一',i:'img/a1-59.jpg'},
+  {t:'mmexport1796302648207',c:'合集一',i:'img/a1-60.jpg'},
+  {t:'mmexport1796302648627',c:'合集一',i:'img/a1-61.jpg'},
+  {t:'mmexport1796302649820',c:'合集一',i:'img/a1-62.jpg'},
+  {t:'mmexport1796302650252',c:'合集一',i:'img/a1-63.jpg'},
+  {t:'mmexport1796302650585',c:'合集一',i:'img/a1-64.jpg'},
+  {t:'mmexport1796302651037',c:'合集一',i:'img/a1-65.jpg'},
+  {t:'mmexport1796302651349',c:'合集一',i:'img/a1-66.jpg'},
+  {t:'mmexport1796302652120',c:'合集一',i:'img/a1-67.jpg'},
+  {t:'mmexport1796302652902',c:'合集一',i:'img/a1-68.jpg'},
+  {t:'mmexport1796302653280',c:'合集一',i:'img/a1-69.jpg'},
+  {t:'mmexport1796302653682',c:'合集一',i:'img/a1-70.jpg'},
+  {t:'mmexport1796302655231',c:'合集一',i:'img/a1-71.jpg'},
+  {t:'mmexport1796302656578',c:'合集一',i:'img/a1-72.jpg'},
+  {t:'mmexport1796302657088',c:'合集一',i:'img/a1-73.jpg'},
+  {t:'mmexport1796302657516',c:'合集一',i:'img/a1-74.jpg'},
+  {t:'mmexport1796302658220',c:'合集一',i:'img/a1-75.jpg'},
+  {t:'mmexport1796302658771',c:'合集一',i:'img/a1-76.jpg'},
+  {t:'mmexport1796302659102',c:'合集一',i:'img/a1-77.jpg'},
+  {t:'mmexport1796302660556',c:'合集一',i:'img/a1-78.jpg'},
+  {t:'mmexport1796302661132',c:'合集一',i:'img/a1-79.jpg'},
+  {t:'mmexport1796302662142',c:'合集一',i:'img/a1-80.jpg'},
+  {t:'mmexport1796302662467',c:'合集一',i:'img/a1-81.jpg'},
+  {t:'mmexport1796302666666',c:'合集一',i:'img/a1-82.jpg'},
+  {t:'mmexport1796302667039',c:'合集一',i:'img/a1-83.jpg'},
+  {t:'mmexport1796302667463',c:'合集一',i:'img/a1-84.jpg'},
+  {t:'mmexport1796302669806',c:'合集一',i:'img/a1-85.jpg'},
+  {t:'mmexport1796302671747',c:'合集一',i:'img/a1-86.jpg'},
+  {t:'mmexport1796302672610',c:'合集一',i:'img/a1-87.jpg'},
+  {t:'mmexport1796302672944',c:'合集一',i:'img/a1-88.jpg'},
+  {t:'mmexport1796302673346',c:'合集一',i:'img/a1-89.jpg'},
+  {t:'mmexport1796302673815',c:'合集一',i:'img/a1-90.jpg'},
+  {t:'mmexport1796302674403',c:'合集一',i:'img/a1-91.jpg'},
+  {t:'mmexport1796302674822',c:'合集一',i:'img/a1-92.jpg'},
+  {t:'mmexport1796302675104',c:'合集一',i:'img/a1-93.jpg'},
+  {t:'mmexport1796302675604',c:'合集一',i:'img/a1-94.jpg'},
+  {t:'mmexport1796302676062',c:'合集一',i:'img/a1-95.jpg'},
+  {t:'mmexport1796302677075',c:'合集一',i:'img/a1-96.jpg'},
+  {t:'mmexport1796302677615',c:'合集一',i:'img/a1-97.jpg'},
+  {t:'mmexport1796302677980',c:'合集一',i:'img/a1-98.jpg'},
+  {t:'mmexport1796302678415',c:'合集一',i:'img/a1-99.jpg'},
+  {t:'mmexport1796302679296',c:'合集一',i:'img/a1-100.jpg'},
+  {t:'mmexport1796302680556',c:'合集一',i:'img/a1-101.jpg'},
+  {t:'mmexport1796302680900',c:'合集一',i:'img/a1-102.jpg'},
+  {t:'mmexport1796302681568',c:'合集一',i:'img/a1-103.jpg'},
+  {t:'mmexport1796302681976',c:'合集一',i:'img/a1-104.jpg'},
+  {t:'mmexport1796302682597',c:'合集一',i:'img/a1-105.jpg'},
+  {t:'mmexport1796302683005',c:'合集一',i:'img/a1-106.jpg'},
+  {t:'mmexport1796302683815',c:'合集一',i:'img/a1-107.jpg'},
+  {t:'mmexport1796302684223',c:'合集一',i:'img/a1-108.jpg'},
+  {t:'mmexport1796302684767',c:'合集一',i:'img/a1-109.jpg'},
+  {t:'mmexport1796302685196',c:'合集一',i:'img/a1-110.jpg'},
+  {t:'mmexport1796302685609',c:'合集一',i:'img/a1-111.jpg'},
+  {t:'mmexport1796302686054',c:'合集一',i:'img/a1-112.jpg'},
+  {t:'a',c:'合集二',i:'img/a2-01.jpg'},
+  {t:'b',c:'合集二',i:'img/a2-02.jpg'},
+  {t:'c',c:'合集二',i:'img/a2-03.jpg'}
 ];
 </script>
 <script>
@@ -222,20 +325,46 @@ var ITEMS=[
   function pb(i,t,lab,on,dis){
     return '<button type="button" class="btn '+(on?'btn-main':'btn-soft')+'" data-p="'+i+'" aria-label="'+lab+'"'+(on?' aria-current="page"':'')+(dis?' disabled':'')+'>'+t+'</button>';
   }
-  function render(){
+  var expanded=false;
+  function pagerHTML(n){
+    var h='',i,last=0,delay=0;
+    h+=pb(page-1,'‹','上一页',false,page<2);
+    var showAll=expanded||n<=7;
+    for(i=1;i<=n;i++){
+      if(!showAll && !(i===1||i===n||Math.abs(i-page)<=1))continue;
+      if(i-last>1){
+        if(expanded){
+          for(var k=last+1;k<i;k++){
+            h+='<button type="button" class="btn btn-soft" data-p="'+k+'" style="animation-delay:'+(delay+=35)+'ms" aria-label="第 '+k+' 页">'+k+'</button>';
+          }
+        }else{
+          h+='<button type="button" class="btn btn-soft gap" data-gap="1" aria-label="展开全部页数">…</button>';
+        }
+      }
+      h+=pb(i,i,'第 '+i+' 页',i==page);last=i;
+    }
+    h+=pb(page+1,'›','下一页',false,page>=n);
+    h+='<span class="jump"><input id="jump" type="number" min="1" max="'+n+'" inputmode="numeric" placeholder="页码" aria-label="跳转到第几页"><button type="button" class="btn btn-main" id="go">跳转</button></span>';
+    return h;
+  }
+  function render(anchor){
+    var pgEl=$('pager'),anchorTop=anchor&&pgEl?pgEl.getBoundingClientRect().top:null;
     var n=Math.max(1,Math.ceil(list.length/PS)),h='',last=0,i;
-    page=Math.min(page,n);
+    page=Math.min(Math.max(1,page),n);
     $('count').textContent=list.length;
     $('list').innerHTML=list.length?list.slice((page-1)*PS,page*PS).map(V?vcard:icard).join(''):'<p class="empty">没有找到～</p>';
     if(n>1){
-      h=pb(page-1,'‹','上一页',false,page<2);
-      for(i=1;i<=n;i++)if(i==1||i==n||Math.abs(i-page)<=1){
-        if(i-last>1)h+='<span class="gap">…</span>';
-        h+=pb(i,i,'第 '+i+' 页',i==page);last=i;
-      }
-      h+=pb(page+1,'›','下一页',false,page>=n);
+      $('pager').classList.toggle('expand',expanded);
+      $('pager').innerHTML=pagerHTML(n);
+    }else{
+      $('pager').innerHTML='';
     }
-    $('pager').innerHTML=h;
+    if(anchorTop!=null){
+      requestAnimationFrame(function(){
+        var nt=$('pager').getBoundingClientRect().top;
+        window.scrollBy(0,nt-anchorTop);
+      });
+    }
   }
   function chips(){
     $('cats').innerHTML=cats.length?['全部'].concat(cats).map(function(c,i){
@@ -254,11 +383,23 @@ var ITEMS=[
     cat=b.dataset.c;chips();apply();
   });
   $('pager').addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b||b.disabled)return;
-    page=+b.dataset.p;render();
-    scrollTo({top:Math.max(0,$('list').getBoundingClientRect().top+scrollY-110),left:0,behavior:'instant'});
+    var g=e.target.closest('[data-gap]');
+    if(g){expanded=true;render();return}
+    if(e.target.id==='go'){goPage();return}
+    var b=e.target.closest('button[data-p]');if(!b||b.disabled)return;
+    page=+b.dataset.p;render(true);
   });
-  chips();render();
+  $('pager').addEventListener('keydown',function(e){
+    if(e.target.id==='jump'&&e.key==='Enter'){e.preventDefault();goPage()}
+  });
+  function goPage(){
+    var v=parseInt(($('jump')||{}).value,10);
+    var n=Math.max(1,Math.ceil(list.length/PS));
+    if(!isNaN(v)){page=Math.min(Math.max(1,v),n);render(true)}
+  }
+  try{var pre=new URLSearchParams(location.search).get('c');if(pre&&cats.indexOf(pre)>-1)cat=pre}catch(e){}
+  chips();
+  if(cat)apply();else render();
 })();
 </script>
 <script>

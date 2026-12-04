@@ -142,6 +142,13 @@ footer b{color:var(--ink)}
 @keyframes sBlink{50%{opacity:.4}}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 应用卡片 */
+.app{display:flex;align-items:center;gap:14px}
+.app .ico{width:56px;height:56px;border-radius:18px;overflow:hidden;flex:none;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(36,88,240,.10)}
+.app .ico img{width:100%;height:100%;object-fit:contain;display:block}
+.app .app-txt{flex:1;min-width:0}
+.app .app-dl{flex:none;padding:10px 18px;font-size:14px}
 </style>
 </head>
 <body>
@@ -182,33 +189,31 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 <main>
   <section id="videos" class="wrap">
-    <div class="big"><h2>视频</h2><p>点开就能看</p></div>
-    <p class="lib"><a class="btn btn-soft" href="videos.html">进入视频库 →</a></p>
+    <div class="big"><h2>视频</h2></div>
     <!-- 视频合集：h3 是标题、p 是副标题；合集里的视频放在 template 里，每个视频一个 a.card：
          href 改成视频链接，h3 标题，p 说明，.pill 时长。想加合集就复制一整块 article.album。 -->
     <div class="stack" id="vstack" tabindex="0" role="group" aria-label="视频合集：左右划动切换，长按或按回车打开">
-      <article class="album">
-        <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb">🎬</div>
-        <h3>视频合集一</h3><p>一句话说明 · 共 3 个</p>
+      <article class="album" data-href="videos.html?c=视频合集一">
+        <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb"><img src="img/cover-v1.jpg" alt="视频封面" loading="lazy"></div>
+        <h3>视频合集一</h3>
         <template><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题一</h3><p>一句话说明</p><span class="pill">03:12</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题二</h3><p>一句话说明</p><span class="pill">08:40</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题三</h3><p>一句话说明</p><span class="pill">01:05</span></div></a></template>
       </article>
-      <article class="album">
+      <article class="album" data-href="videos.html?c=视频合集二">
         <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff">🎮</div>
-        <h3>视频合集二</h3><p>一句话说明 · 共 3 个</p>
+        <h3>视频合集二</h3>
         <template><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题四</h3><p>一句话说明</p><span class="pill">05:21</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题五</h3><p>一句话说明</p><span class="pill">02:48</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题六</h3><p>一句话说明</p><span class="pill">10:02</span></div></a></template>
       </article>
-      <article class="album">
+      <article class="album" data-href="videos.html?c=视频合集三">
         <div class="cover" style="--c1:#ffd6e6;--c2:#ffe9c9">🌙</div>
-        <h3>视频合集三</h3><p>一句话说明 · 共 3 个</p>
+        <h3>视频合集三</h3>
         <template><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题七</h3><p>一句话说明</p><span class="pill">04:30</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题八</h3><p>一句话说明</p><span class="pill">06:15</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题九</h3><p>一句话说明</p><span class="pill">00:58</span></div></a></template>
       </article>
-      <article class="album">
+      <article class="album" data-href="videos.html?c=视频合集四">
         <div class="cover" style="--c1:#c9f2e1;--c2:#cfe0ff">✨</div>
-        <h3>视频合集四</h3><p>一句话说明 · 共 3 个</p>
+        <h3>视频合集四</h3>
         <template><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题十</h3><p>一句话说明</p><span class="pill">07:07</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题十一</h3><p>一句话说明</p><span class="pill">03:33</span></div></a><a class="card" href="#"><div class="thumb"><span aria-hidden="true">🎬</span><span class="play"></span></div><div class="cb"><h3>视频标题十二</h3><p>一句话说明</p><span class="pill">09:09</span></div></a></template>
       </article>
     </div>
-    <p class="hint">左右划动换合集，长按打开</p>
     <div class="drawer" id="vdrawer" inert>
       <div class="drawer-in">
         <div class="pics vids" id="vpics"></div>
@@ -218,9 +223,9 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   </section>
 
   <section id="apps" class="wrap">
-    <div class="big"><h2>我的应用</h2><p>喜欢的游戏 / 在用的应用</p></div>
+    <div class="big"><h2>我的应用</h2></div>
     <div class="list">
-      <article class="app"><i aria-hidden="true">✨</i><div><h3>应用一</h3><p>它解决什么问题，一句话说清</p></div></article>
+      <article class="app"><i class="ico" aria-hidden="true"><img src="img/icon-salt.png" alt=""></i><div class="app-txt"><h3>Salt Player</h3><p>本地音乐播放器</p></div><a class="btn btn-main app-dl" href="media/salt-player.apk" download>下载</a></article>
       <article class="app"><i aria-hidden="true">🎧</i><div><h3>应用二</h3><p>它解决什么问题，一句话说清</p></div></article>
       <article class="app"><i aria-hidden="true">📷</i><div><h3>应用三</h3><p>它解决什么问题，一句话说清</p></div></article>
       <article class="app"><i aria-hidden="true">🍰</i><div><h3>应用四</h3><p>它解决什么问题，一句话说清</p></div></article>
@@ -228,33 +233,23 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   </section>
 
   <section id="gallery" class="wrap">
-    <div class="big"><h2>图集</h2><p>随便看看</p></div>
-    <p class="lib"><a class="btn btn-soft" href="gallery.html">进入图库 →</a></p>
+    <div class="big"><h2>图集</h2></div>
     <!-- 合集：改 h3 是标题、p 是副标题；封面颜色在 .cover 的 style 里，也可在 .cover 里放 <img src="封面.jpg">。
          合集里的图放在 template 里：把 .pic 换成 <img src="图片.jpg" alt="说明"> 即可。想加合集就复制一整块 article.album。 -->
     <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
-    <article class="album">
-      <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb"><img src="img/g1-20.jpg" alt="合集一封面" loading="lazy"></div>
-      <h3>合集一</h3><p>动漫头像 · 共 20 张</p>
-      <template><img class="pic" src="img/g1-01.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-02.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-03.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-04.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-05.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-06.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-07.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-08.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-09.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-10.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-11.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-12.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-13.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-14.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-15.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-16.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-17.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-18.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-19.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-20.jpg" alt="" loading="lazy"></template>
+<!-- ALBUMS:START -->
+    <article class="album" data-href="gallery.html?c=合集一">
+      <div class="cover"><img src="img/a1-112.jpg" alt="合集一封面" loading="lazy"></div>
+      <h3>合集一</h3><p>共 112 张</p>
+      <template><img class="pic" src="img/a1-01.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-02.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-03.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-04.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-05.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-06.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-07.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-08.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-09.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-10.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-11.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-12.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-13.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-14.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-15.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-16.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-17.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-18.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-19.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-20.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-21.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-22.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-23.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-24.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-25.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-26.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-27.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-28.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-29.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-30.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-31.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-32.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-33.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-34.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-35.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-36.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-37.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-38.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-39.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-40.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-41.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-42.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-43.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-44.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-45.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-46.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-47.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-48.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-49.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-50.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-51.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-52.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-53.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-54.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-55.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-56.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-57.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-58.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-59.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-60.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-61.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-62.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-63.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-64.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-65.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-66.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-67.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-68.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-69.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-70.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-71.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-72.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-73.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-74.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-75.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-76.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-77.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-78.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-79.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-80.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-81.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-82.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-83.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-84.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-85.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-86.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-87.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-88.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-89.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-90.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-91.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-92.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-93.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-94.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-95.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-96.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-97.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-98.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-99.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-100.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-101.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-102.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-103.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-104.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-105.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-106.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-107.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-108.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-109.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-110.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-111.jpg" alt="" loading="lazy"><img class="pic" src="img/a1-112.jpg" alt="" loading="lazy"></template>
     </article>
-    <article class="album">
-      <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff">🌊</div>
-      <h3>合集二</h3><p>一句话说明 · 共 4 张</p>
-      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    <article class="album" data-href="gallery.html?c=合集二">
+      <div class="cover"><img src="img/a2-03.jpg" alt="合集二封面" loading="lazy"></div>
+      <h3>合集二</h3><p>共 3 张</p>
+      <template><img class="pic" src="img/a2-01.jpg" alt="" loading="lazy"><img class="pic" src="img/a2-02.jpg" alt="" loading="lazy"><img class="pic" src="img/a2-03.jpg" alt="" loading="lazy"></template>
     </article>
-    <article class="album">
-      <div class="cover" style="--c1:#ffd6e6;--c2:#ffe9c9">🌸</div>
-      <h3>合集三</h3><p>一句话说明 · 共 4 张</p>
-      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
-    </article>
-    <article class="album">
-      <div class="cover" style="--c1:#c9f2e1;--c2:#cfe0ff">🌙</div>
-      <h3>合集四</h3><p>一句话说明 · 共 4 张</p>
-      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
-    </article>
+    <!-- ALBUMS:END -->
     </div>
-    <p class="hint">左右划动换合集，长按打开</p>
     <div class="drawer" id="drawer" inert>
       <div class="drawer-in">
         <div class="pics" id="pics"></div>
@@ -493,7 +488,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
     if(!el||el!==order[0]||el._f||opened||(e.pointerType==='mouse'&&e.button!==0))return;
     d={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,vx:0,t:Date.now(),drag:false};
     el.classList.add('hold');
-    hold=setTimeout(function(){if(d&&!d.drag){var x=d.el;endDrag();openAlbum(x)}},500);
+    // 长按不再打开抽屉，改为点击跳转合集页
   });
   stack.addEventListener('pointermove',function(e){
     if(!d||e.pointerId!==d.id)return;
@@ -513,8 +508,9 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
     if(!d||e.pointerId!==d.id)return;
     var el=d.el,dx=d.dx,dy=d.dy,drag=d.drag,swipe=drag&&(Math.abs(dx)>70||(Math.abs(d.vx)>.3&&Math.abs(dx)>20));
     endDrag();
-    if(swipe)fly(el,dx>0?1:-1,dy*.4);
-    else if(drag)el.style.transform='';
+    if(swipe){fly(el,dx>0?1:-1,dy*.4);}
+    else if(drag){el.style.transform='';}
+    else if(el.dataset.href){location.href=el.dataset.href;}
   });
   stack.addEventListener('pointercancel',function(e){
     if(!d||e.pointerId!==d.id)return;
@@ -523,7 +519,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   });
   stack.addEventListener('keydown',function(e){
     if(e.target!==stack)return;
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbum(order[0])}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();var el0=order[0];if(el0&&el0.dataset.href)location.href=el0.dataset.href;else openAlbum(el0)}
     else if(!opened&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();fly(order[0],e.key==='ArrowRight'?1:-1,-20)}
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAlbum()});

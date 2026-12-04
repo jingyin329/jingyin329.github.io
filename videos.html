@@ -178,12 +178,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 // t 标题　d 说明　m 时长　c 分类（自动生成筛选按钮，可不填）　u 视频链接　i 封面图地址（可不填）
 var PS=12; // 每页显示几个，超过会自动分页
 var ITEMS=[
-  {t:'视频标题一',d:'一句话说明',m:'03:12',c:'日常',u:'#'},
-  {t:'视频标题二',d:'一句话说明',m:'08:40',c:'游戏',u:'#'},
-  {t:'视频标题三',d:'一句话说明',m:'01:05',c:'日常',u:'#'},
-  {t:'视频标题四',d:'一句话说明',m:'05:21',c:'游戏',u:'#'},
-  {t:'视频标题五',d:'一句话说明',m:'02:48',c:'其他',u:'#'},
-  {t:'视频标题六',d:'一句话说明',m:'10:02',c:'其他',u:'#'}
+  {t:'测试视频',d:'来自手机文件夹 · 视频合集一',m:'',c:'视频合集一',i:'img/cover-v1.jpg',u:'media/v1.mp4'}
 ];
 </script>
 <script>
@@ -242,9 +237,10 @@ var ITEMS=[
   $('pager').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled)return;
     page=+b.dataset.p;render();
-    scrollTo({top:Math.max(0,$('list').getBoundingClientRect().top+scrollY-110),left:0,behavior:'instant'});
   });
-  chips();render();
+  try{var pre=new URLSearchParams(location.search).get('c');if(pre&&cats.indexOf(pre)>-1)cat=pre}catch(e){}
+  chips();
+  if(cat)apply();else render();
 })();
 </script>
 <script>
