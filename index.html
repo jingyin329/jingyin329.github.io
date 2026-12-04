@@ -64,7 +64,7 @@
     <div>
       <h3>景吟</h3>
       <p>视频、应用、图集</p>
-      <div class="cta"><a href="#videos" class="btn btn-main">看看视频</a><a href="#apps" class="btn btn-soft">我的应用</a></div>
+      <div class="cta"><a href="#gallery" class="btn btn-main">看看图集</a><a href="#apps" class="btn btn-soft">我的应用</a></div>
     </div>
   </div>
   <div class="tags">
@@ -201,7 +201,7 @@
     });
   });
 
-  // 看看视频 / 我的应用：蓝色高亮跟随最近点的那个（照常跳转）
+  // 看看图集 / 我的应用：蓝色高亮跟随最近点的那个（照常跳转）
   var cta=document.querySelector('.cta');
   cta.addEventListener('click',function(e){
     var b=e.target.closest('.btn');if(!b)return;
