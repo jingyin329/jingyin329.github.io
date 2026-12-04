@@ -158,8 +158,11 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 /* 壁纸/背景图：整行、原比例、不裁切 */
 .grid.imgs{align-items:start}
-.shot.full{grid-column:1/-1;aspect-ratio:auto;border-radius:22px}
+.shot.full{aspect-ratio:auto;border-radius:22px}
 .shot.full img{position:static;width:100%;height:auto;object-fit:contain;display:block}
+/* 横屏/平板：列数自适应 */
+@media (min-width:900px){.grid.imgs{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1200px){.grid.imgs{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
