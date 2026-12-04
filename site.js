@@ -4,7 +4,11 @@ window.SITE={
   bg:{img:'',opacity:0.35,blur:0},
   // 歌单：t 歌名，a 歌手，u 音乐文件地址（把 mp3 放进 music 文件夹，如 'music/1.mp3'）。
   // 打开网页会随机挑一首播放，放完随机下一首。下面这条示例没有文件，换成你自己的。
-  music:[]
+  music:[
+    {t:'Jealousy (Dance Radio)',a:'French Kiss',u:'media/music-1.mp3'},
+    {t:'Cry For Me',a:'Michita feat. Ami',u:'media/music-2.mp3'},
+    {t:'如果的事',a:'范玮琪 / 张韶涵',u:'media/music-3.mp3'}
+  ]
 };
 /* ===================== 以下是功能代码，一般不用改 ===================== */
 (function(){
@@ -32,6 +36,8 @@ window.SITE={
   }
   if(!list.length){window.siteMusic={has:false,start:function(){return Promise.resolve(false)}};return}
 
+  window.siteMusic={has:list.length>0,start:function(){return Promise.resolve(false)}};
+  if(list.length){return}   /* 悬浮播放器已停用：改为导航栏迷你播放器 */
   var T=list.filter(function(m){return m&&m.u}),has=T.length>0,idx=-1,paused=false,last=0;
   var P='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">';
   var IC={play:P+'<path d="M8 5v14l11-7z"/></svg>',pause:P+'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',next:P+'<path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>'};
@@ -90,4 +96,25 @@ window.SITE={
   evs.forEach(function(v){addEventListener(v,gate,true)});
   try{var ms=navigator.mediaSession;if(ms){ms.setActionHandler('play',start);ms.setActionHandler('pause',pauseIt);ms.setActionHandler('nexttrack',next)}}catch(e){}
   window.siteMusic={has:has,start:start};
+})();
+
+/* ===== 导航栏迷你播放器 ===== */
+(function(){
+  var S=window.SITE||{},list=S.music||[];
+  var btn=document.getElementById('navPlay'),lab=document.getElementById('navSong');
+  if(!btn||!lab)return;
+  var i=0,audio=new Audio(),playing=false;
+  function show(k){
+    i=(k+list.length)%list.length;
+    var m=list[i]||{};
+    lab.textContent=m.t||'音乐';
+    lab.classList.remove('dim');
+  }
+  if(!list.length){btn.disabled=true;btn.style.opacity=.45;return}
+  audio.preload='none'; audio.src=list[0].u; show(0);
+  function play(){audio.play().catch(function(){})}
+  btn.addEventListener('click',function(){ playing?audio.pause():play(); });
+  audio.addEventListener('play',function(){playing=true;btn.textContent='❚❚'});
+  audio.addEventListener('pause',function(){playing=false;btn.textContent='♪'});
+  audio.addEventListener('ended',function(){audio.src=list[(i+1)%list.length].u;show(i+1);play()});
 })();
