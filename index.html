@@ -251,6 +251,35 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
       <a href="gallery.html" aria-label="图 08"><img src="img/g1-08.jpg" alt="图 08" loading="lazy"></a>
     </div>
     <p class="hint">点任意一张进入图库 · 共 20 张</p>
+    <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
+    <article class="album">
+      <div class="cover" style="--c1:#c8ecd0;--c2:#f1f3bb"><img src="img/g1-01.jpg" alt="合集一封面" loading="lazy"></div>
+      <h3>合集一</h3><p>动漫头像 · 共 20 张</p>
+      <template><img class="pic" src="img/g1-01.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-02.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-03.jpg" alt="" loading="lazy"><img class="pic" src="img/g1-04.jpg" alt="" loading="lazy"></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#cfe0ff;--c2:#e4d9ff"><img src="img/g1-05.jpg" alt="合集二封面" loading="lazy"></div>
+      <h3>合集二</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#ffd6e6;--c2:#ffe9c9">🌸</div>
+      <h3>合集三</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    <article class="album">
+      <div class="cover" style="--c1:#c9f2e1;--c2:#cfe0ff">🌙</div>
+      <h3>合集四</h3><p>一句话说明 · 共 4 张</p>
+      <template><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></template>
+    </article>
+    </div>
+    <p class="hint">左右划动换合集，长按打开</p>
+    <div class="drawer" id="drawer" inert>
+      <div class="drawer-in">
+        <div class="pics" id="pics"></div>
+        <div class="shut"><button type="button" class="btn btn-soft" id="shut">↑ 收起</button></div>
+      </div>
+    </div>
   </section>
 
   <section id="social" class="band">
@@ -520,7 +549,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   stack.addEventListener('contextmenu',function(e){e.preventDefault()});
   stack.addEventListener('dragstart',function(e){e.preventDefault()});
   }
-  [['vstack','vdrawer','vpics','vshut']].forEach(function(a){
+  [['stack','drawer','pics','shut'],['vstack','vdrawer','vpics','vshut']].forEach(function(a){
     var els=a.map(function(id){return document.getElementById(id)});
     if(els.every(Boolean))initStack.apply(null,els);
   });
