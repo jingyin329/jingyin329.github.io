@@ -156,10 +156,19 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pager .jump input{width:66px;padding:8px 10px;border-radius:999px;border:2px solid #e2eaff;background:#fff;color:#141a3c;font:inherit;font-size:14px;text-align:center;-moz-appearance:textfield}
 .pager .jump input::-webkit-outer-spin-button,.pager .jump input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
-/* 瀑布流 */
-.grid.imgs{display:block;position:relative;width:100%}
-.grid.imgs .shot{position:absolute;left:0;top:0;margin:0;display:block;border-radius:22px;overflow:hidden}
+/* 瀑布流（CSS 多列，无需 JS） */
+.grid.imgs{display:block;column-count:2;column-gap:12px}
+@media (min-width:900px){.grid.imgs{column-count:3}}
+@media (min-width:1200px){.grid.imgs{column-count:4}}
+.grid.imgs .shot{display:block;width:100%;height:auto;margin:0 0 12px;break-inside:avoid;-webkit-column-break-inside:avoid;border-radius:22px;overflow:hidden}
 .grid.imgs .shot img{width:100%;height:100%;object-fit:cover;display:block}
+
+html,body{overflow-anchor:none}
+.pager-fixed{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(36,88,240,.20);z-index:60;border:2px solid #e2eaff}
+.pager-fixed.on{display:flex}
+.pager-fixed .btn{padding:8px 14px;font-size:14px}
+.pager-fixed .pn{font-weight:800;font-size:14px;min-width:60px;text-align:center;color:#141a3c}
+body.has-pager{padding-bottom:86px}
 </style>
 </head>
 <body>
@@ -181,6 +190,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 <main class="wrap">
   <div class="grid imgs" id="list"></div>
   <div class="pager" id="pager"></div>
+<div class="pager-fixed" id="pagerFixed" role="group" aria-label="翻页"></div>
 </main>
 <footer>
   <a href="#top" class="btn btn-soft">↑ 回到顶部</a>
@@ -1439,8 +1449,8 @@ var ITEMS=[
   function icard(x){
     var u=x.u||x.i||'#';
     var w=+x.w||0, h=+x.h||0;
-    var sq=SQUARE[x.c]?'1':'0';
-    return '<a class="shot" data-w="'+w+'" data-h="'+h+'" data-square="'+sq+'" href="'+esc(u)+'"'+lk(u)+' aria-label="'+esc(x.t)+'">'+
+    var ar=SQUARE[x.c]?'1 / 1':(w&&h?w+' / '+h:'1 / 1');
+    return '<a class="shot" style="aspect-ratio:'+ar+'" href="'+esc(u)+'"'+lk(u)+' aria-label="'+esc(x.t)+'">'+
       (x.i?'<img src="'+esc(x.i)+'" alt="'+esc(x.t)+'" loading="lazy">':'<span aria-hidden="true">🖼️</span>')+'</a>';
   }
   function pb(i,t,lab,on,dis){
@@ -1469,54 +1479,35 @@ var ITEMS=[
     return h;
   }
   function render(anchor){
-    var pgEl=$('pager'),anchorTop=anchor&&pgEl?pgEl.getBoundingClientRect().top:null;
     var n=Math.max(1,Math.ceil(list.length/PS)),h='',last=0,i;
     page=Math.min(Math.max(1,page),n);
     $('count').textContent=list.length;
     $('list').innerHTML=list.length?list.slice((page-1)*PS,page*PS).map(V?vcard:icard).join(''):'<p class="empty">没有找到～</p>';
-    if(!V)layout();
     if(n>1){
       $('pager').classList.toggle('expand',expanded);
       $('pager').innerHTML=pagerHTML(n);
     }else{
       $('pager').innerHTML='';
     }
-    if(anchorTop!=null){
-      requestAnimationFrame(function(){
-        var nt=$('pager').getBoundingClientRect().top;
-        window.scrollBy(0,nt-anchorTop);
-      });
-    }
+    renderFixed(n);
+    if(anchor)scrollToList();
   }
-
-  function layout(){
-    var wrap=$('list');
-    if(!wrap||V)return;
-    var W=wrap.clientWidth||wrap.offsetWidth;
-    if(!W)return;
-    var cols=W<560?2:(W<900?2:(W<1200?3:4));
-    var gap=12, cw=Math.floor((W-gap*(cols-1))/cols);
-    var hs=[],k,els=wrap.children;
-    for(k=0;k<cols;k++)hs.push(0);
-    for(var i=0;i<els.length;i++){
-      var el=els[i];
-      if(!el.dataset||!el.getAttribute('href'))continue;
-      var w=+el.dataset.w||1,h=+el.dataset.h||1;
-      var ratio=(el.dataset.square==='1')?1:(h/w);
-      var ch=Math.max(60,Math.round(cw*ratio));
-      var c=0;
-      for(k=1;k<cols;k++)if(hs[k]<hs[c])c=k;
-      el.style.width=cw+'px';
-      el.style.height=ch+'px';
-      el.style.transform='translate('+(c*(cw+gap))+'px,'+hs[c]+'px)';
-      hs[c]+=ch+gap;
-    }
-    var max=0;
-    for(k=0;k<cols;k++)max=Math.max(max,hs[k]);
-    wrap.style.height=(max?(max-gap):0)+'px';
+  function scrollToList(){
+    var el=$('list');
+    if(!el)return;
+    var t=el.getBoundingClientRect().top+window.scrollY-96;
+    window.scrollTo(0,Math.max(0,t));
   }
-  var rz=null;
-  window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(layout,150)});
+  function renderFixed(n){
+    var fx=$('pagerFixed');
+    if(!fx)return;
+    if(n<=1){fx.classList.remove('on');document.body.classList.remove('has-pager');return}
+    fx.classList.add('on');
+    document.body.classList.add('has-pager');
+    fx.innerHTML='<button type="button" class="btn btn-soft" data-p="'+(page-1)+'"'+(page<2?' disabled':'')+' aria-label="上一页">‹</button>'+
+      '<span class="pn">'+page+' / '+n+'</span>'+
+      '<button type="button" class="btn btn-main" data-p="'+(page+1)+'"'+(page>=n?' disabled':'')+' aria-label="下一页">›</button>';
+  }
 
   function chips(){
     $('cats').innerHTML=cats.length?['全部'].concat(cats).map(function(c,i){
@@ -1538,6 +1529,11 @@ var ITEMS=[
     var g=e.target.closest('[data-gap]');
     if(g){expanded=true;render();return}
     if(e.target.id==='go'){goPage();return}
+    var b=e.target.closest('button[data-p]');if(!b||b.disabled)return;
+    page=+b.dataset.p;render(true);
+  });
+  var fx=$('pagerFixed');
+  if(fx)fx.addEventListener('click',function(e){
     var b=e.target.closest('button[data-p]');if(!b||b.disabled)return;
     page=+b.dataset.p;render(true);
   });
