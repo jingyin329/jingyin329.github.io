@@ -183,7 +183,7 @@ var ITEMS=[
 </script>
 <script>
 (function(){
-  var V=true,all=ITEMS,list=all,page=1,cat='',q='',cats=[];
+  var V=false,all=ITEMS,list=all,page=1,cat='',q='',cats=[];
   var $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var lk=function(u){return u&&u!=='#'?' target="_blank" rel="noopener"':''};
