@@ -154,6 +154,14 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .logo{display:flex;align-items:center;gap:8px}
 .logo-img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
 .s-logo img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
+
+/* 导航栏音乐播放器 */
+.player{gap:8px;min-width:0}
+.nav-play{width:30px;height:30px;border-radius:50%;border:0;background:var(--blue,#3b6cff);color:#fff;font-size:14px;display:grid;place-items:center;cursor:pointer;flex:none;line-height:1;padding:0}
+.nav-play:active{transform:scale(.94)}
+.nav-song{font-size:13px;font-weight:700;color:#141a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.nav-song.dim{color:#8b93b0;font-weight:600}
+@media (max-width:520px){.nav-song{max-width:92px}}
 </style>
 </head>
 <body>
@@ -162,7 +170,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </div>
 <div class="top">
   <nav class="nav" aria-label="主导航">
-    <div class="logo"><img class="logo-img" src="img/avatar.jpg" alt="">景吟</div>
+    <div class="logo player" id="navPlayer"><img class="logo-img" src="img/avatar.jpg" alt=""><button class="nav-play" id="navPlay" type="button" aria-label="播放音乐">♪</button><span class="nav-song" id="navSong">暂无音乐</span></div>
     <a class="hide" href="#videos">视频</a>
     <a class="hide" href="#apps">应用</a>
     <a class="hide" href="#gallery">图集</a>
@@ -540,6 +548,24 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
     do{c=C[Math.floor(Math.random()*C.length)];guard++}while(used.indexOf(c)>-1&&guard<20);
     used.push(c);bs[i].style.color=c;
   }
+})();
+</script>
+
+<script>
+(function(){
+  var S=window.SITE||{},list=S.music||[];
+  var btn=document.getElementById('navPlay'),lab=document.getElementById('navSong');
+  if(!btn||!lab)return;
+  if(!list.length){btn.disabled=true;btn.style.opacity=.45;lab.classList.add('dim');return}
+  var i=0,audio=new Audio(),playing=false;
+  function load(k){i=(k+list.length)%list.length;audio.src=list[i].u||'';lab.textContent=list[i].t||'音乐';lab.classList.remove('dim');}
+  load(0);
+  btn.addEventListener('click',function(){
+    if(playing){audio.pause();}else{audio.play().catch(function(){});}
+  });
+  audio.addEventListener('play',function(){playing=true;btn.textContent='❚❚';});
+  audio.addEventListener('pause',function(){playing=false;btn.textContent='♪';});
+  audio.addEventListener('ended',function(){load(i+1);audio.play().catch(function(){});});
 })();
 </script>
 </body>
