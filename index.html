@@ -156,6 +156,19 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .s-logo img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
 
 
+
+/* 导航栏播放器（沿用旧版悬浮播放器样式） */
+.player{display:flex;align-items:center;gap:6px;min-width:0}
+.np-d{font-style:normal;width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:13px;background:conic-gradient(var(--blue,#2458f0),#7aa2ff,var(--blue,#2458f0));box-shadow:0 4px 10px rgba(36,88,240,.25)}
+.player.on .np-d{animation:mpspin 6s linear infinite}
+@keyframes mpspin{to{transform:rotate(360deg)}}
+.np-t{display:grid;line-height:1.15;min-width:0;max-width:120px}
+.np-t b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-t small{font-size:10px;color:#8b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-b{width:26px;height:26px;border-radius:50%;border:0;background:var(--blue,#3b6cff);color:#fff;font-size:11px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;line-height:1}
+.np-b.soft{background:#eef2ff;color:#3b6cff}
+.np-b:active{transform:scale(.94)}
+@media (max-width:420px){.np-t{max-width:78px}}
 </style>
 </head>
 <body>
@@ -164,7 +177,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </div>
 <div class="top">
   <nav class="nav" aria-label="主导航">
-    <div class="logo"><img class="logo-img" src="img/avatar.jpg" alt="">景吟</div>
+    <div class="logo player" id="navPlayer"><i class="np-d" id="npDisc" aria-hidden="true">♪</i><span class="np-t"><b id="npTitle">暂无音乐</b><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
     <a class="hide" href="#videos">视频</a>
     <a class="hide" href="#apps">应用</a>
     <a class="hide" href="#gallery">图集</a>
