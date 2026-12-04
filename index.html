@@ -29,6 +29,9 @@
 .app-prog{position:absolute;left:0;right:0;bottom:-10px;height:3px;border-radius:99px;background:rgba(36,88,240,.10);overflow:hidden;opacity:0;transition:opacity .25s ease;pointer-events:none}
 .app.dl .app-prog{opacity:1}
 .app-prog i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3b6cff,#8a5cff);transform:translateX(-100%);transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+/* 下载完成、正在把 blob 交给系统保存时的小提示 */
+.jy-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:1200;transform:translate(-50%,12px);padding:11px 20px;border-radius:999px;background:rgba(16,20,40,.92);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;box-shadow:0 12px 34px rgba(10,16,40,.3);opacity:0;transition:opacity .22s ease,transform .3s cubic-bezier(.2,.9,.3,1);pointer-events:none;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jy-toast.on{opacity:1;transform:translate(-50%,0)}
 .tile img{width:100%;height:100%;object-fit:cover;border-radius:30px;display:block}
 .logo{display:flex;align-items:center;gap:8px}
 .logo-img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
@@ -36,59 +39,21 @@
 .np-mask{display:block;overflow:hidden;white-space:nowrap}
 .np-t small{font-size:13px;color:#8b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){.np-t{max-width:110px}}
-/* 开屏：一道光把夜分开，幕布向上下退场 */
-.splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:transparent;touch-action:none;overscroll-behavior:contain}
-.splash::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 42%,rgba(0,0,0,.55) 100%);transition:opacity .3s ease}
-.sp-half{position:absolute;left:0;width:100%;z-index:1;will-change:transform}
-.sp-half.t{top:0;height:45%;background:radial-gradient(120% 150% at 50% 100%,#0c1020 0%,#070a13 38%,#04050b 78%,#030408 100%)}
-.sp-half.b{bottom:0;height:55%;background:radial-gradient(120% 150% at 50% 0%,#0c1020 0%,#070a13 38%,#04050b 78%,#030408 100%)}
-.sp-core{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}
-.sp-in{position:relative;z-index:2;text-align:center;transform:translateY(-4.5vh)}
-.sp-glow{position:absolute;left:50%;top:45%;width:200vmax;height:52vmin;margin:-26vmin 0 0 -100vmax;filter:blur(20px);opacity:0;transform:scaleY(.015);transform-origin:50% 50%;
-background:
- radial-gradient(ellipse 26% 50% at 50% 50%,rgba(255,252,244,.98) 0%,rgba(255,231,205,.78) 20%,rgba(255,190,177,.42) 40%,rgba(214,170,255,.18) 58%,rgba(150,170,255,0) 76%),
- radial-gradient(ellipse 62% 46% at 50% 50%,rgba(150,172,255,.14) 0%,rgba(150,172,255,0) 72%);
-animation:sp-glow 1.15s cubic-bezier(.16,1,.3,1) .1s both}
-@keyframes sp-glow{0%{opacity:0;transform:scaleY(.015)}55%{opacity:1}100%{opacity:.92;transform:scaleY(1)}}
-.sp-seam{position:absolute;left:0;top:45%;width:100%;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,240,226,.55) 14%,rgba(255,255,255,.98) 50%,rgba(255,240,226,.55) 86%,rgba(255,255,255,0) 100%);box-shadow:0 0 26px 4px rgba(255,220,196,.34);opacity:0;transform:scaleX(0);animation:sp-seam .62s cubic-bezier(.65,0,.35,1) .04s both,sp-seam-off .7s ease 1.05s forwards}
-@keyframes sp-seam{0%{opacity:0;transform:scaleX(0)}20%{opacity:1}100%{opacity:1;transform:scaleX(1)}}
-@keyframes sp-seam-off{to{opacity:0}}
-.sp-kicker{margin:0 0 20px;font-size:10px;font-weight:700;letter-spacing:.66em;text-indent:.66em;color:rgba(236,238,255,.4);animation:sp-fade .8s ease .72s both}
-.sp-name{margin:0;font-size:clamp(64px,20vw,150px);line-height:1.04;font-weight:900;letter-spacing:.16em;text-indent:.16em;color:#f8f3ea;text-shadow:0 0 70px rgba(255,206,180,.22)}
-.sp-name .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .03em}
-.sp-name .m span{display:inline-block;transform:translateY(108%);animation:sp-char 1s cubic-bezier(.16,1,.3,1) both}
-.sp-name .m:nth-child(1) span{animation-delay:.46s}
-.sp-name .m:nth-child(2) span{animation-delay:.58s}
-@keyframes sp-char{to{transform:none}}
-.sp-tag{margin:26px 0 0;font-size:13px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,246,238,.74);text-shadow:0 1px 14px rgba(10,8,20,.55);animation:sp-fade .9s ease 1.02s both}
-.sp-rule{display:block;width:0;height:1px;margin:20px auto 0;background:linear-gradient(90deg,transparent,rgba(255,232,214,.7),transparent);animation:sp-rule .9s ease 1.18s both}
-@keyframes sp-rule{to{width:190px}}
-.sp-skip{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5;margin:0;text-align:center;font-size:10px;letter-spacing:.34em;text-indent:.34em;color:rgba(230,234,255,.26);animation:sp-fade .8s ease 1.55s both}
-@keyframes sp-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.splash.out .sp-core{opacity:0;transition:opacity .22s ease}
-.splash.out .sp-skip{animation:none;opacity:0;transition:opacity .16s linear}
-.splash.out::after{opacity:0;transition:opacity .18s ease}
-.splash.out .sp-half{transition:transform .72s cubic-bezier(.76,0,.24,1)}
-.splash.out .sp-half.t{transform:translateY(-101%)}
-.splash.out .sp-half.b{transform:translateY(101%)}
+/* 开屏：初版（头像弹入 + 名字 + 轻触进入） */
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:transform .7s cubic-bezier(.7,0,.2,1),border-radius .7s;will-change:transform;touch-action:none}
+.splash.out{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 14vh 14vh}
 .no-splash .splash{display:none}
+.s-in{text-align:center}
+.s-logo{width:104px;height:104px;margin:0 auto;border-radius:32px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 16px 40px rgba(36,88,240,.15);animation:sPop .9s cubic-bezier(.2,.9,.3,1.3) both}
+.s-logo img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
+.s-name{margin-top:18px;font-size:34px;font-weight:900;animation:sUp .6s .35s ease both}
+@keyframes sPop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sBlink{50%{opacity:.4}}
 </style>
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
-  <div class="sp-half t"></div>
-  <div class="sp-half b"></div>
-  <div class="sp-core">
-    <div class="sp-glow"></div>
-    <div class="sp-seam"></div>
-    <div class="sp-in">
-      <p class="sp-kicker">JINGYIN</p>
-      <h1 class="sp-name"><span class="m"><span>景</span></span><span class="m"><span>吟</span></span></h1>
-      <p class="sp-tag">景入眼底 · 吟入心间</p>
-      <i class="sp-rule"></i>
-    </div>
-  </div>
-  <p class="sp-skip">轻触跳过</p>
+  <div class="s-in"><div class="s-logo"><img src="img/avatar.jpg" alt=""></div><div class="s-name">景吟</div></div>
 </div>
 <div class="top">
   <nav class="nav" aria-label="主导航">
@@ -209,22 +174,18 @@ animation:sp-glow 1.15s cubic-bezier(.16,1,.3,1) .1s both}
   var sp=document.getElementById('splash');if(!sp)return;
   var preview=/[?&]jy_preview=1/.test(location.search);
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(preview||reduced||document.documentElement.classList.contains('no-splash')){sp.remove();return}  // 预览帧/减少动效/本标签页已播过：跳过
+  if(preview||reduced||document.documentElement.classList.contains('no-splash')){sp.remove();return}
   try{sessionStorage.setItem('jy.splash','1')}catch(e){}
-  var t0=performance.now(),done=false;
+  var done=false;
   function finish(){
     if(done)return;done=true;
     sp.classList.add('out');
     document.dispatchEvent(new Event('splashdone'));
-    setTimeout(function(){if(sp.parentNode)sp.remove()},780);
+    setTimeout(function(){if(sp.parentNode)sp.remove()},760);
   }
-  // 轻触可跳过（开场 0.42s 内先听听光的声音）
-  sp.addEventListener('pointerdown',function(){if(performance.now()-t0>420)finish()},{passive:true});
-  var jobs=[];
-  if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready);
-  jobs.push(document.readyState==='complete'?1:new Promise(function(r){addEventListener('load',r,{once:true})}));
-  Promise.all(jobs).then(function(){setTimeout(finish,Math.max(0,2500-(performance.now()-t0)))});
-  setTimeout(finish,6500);
+  // 自动进入；也可以点一下提前进（不显示提示文字）
+  sp.addEventListener('pointerdown',finish,{passive:true});
+  setTimeout(finish,1800);
 })();
 </script>
 <script src="site.js"></script>

@@ -119,7 +119,7 @@
   var active = false, dragging = false, mouseDown = false;
   var startX = 0, startY = 0, cur = 0, samples = [];
   var W = window.innerWidth;
-  var EDGE = 28;
+  var EDGE = 56;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function build() {
@@ -219,12 +219,16 @@
 
   function atEdge(x) { return x >= 0 && x <= EDGE; }
   function splashUp() { return !!doc.getElementById('splash'); }
+  // 输入框里横向拖动是选字，不抢
+  function inField(el) {
+    return !!(el && el.closest && el.closest('input,textarea,select,[contenteditable]'));
+  }
 
   // ---- 触摸 ----
   doc.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1 || dragging) return;
     var t = e.touches[0];
-    if (!atEdge(t.clientX) || splashUp()) return;
+    if (!atEdge(t.clientX) || splashUp() || inField(e.target)) return;
     active = true;
     startX = t.clientX;
     startY = t.clientY;
@@ -265,7 +269,7 @@
 
   // ---- 鼠标（桌面预览用） ----
   doc.addEventListener('mousedown', function (e) {
-    if (e.button !== 0 || dragging || !atEdge(e.clientX) || splashUp()) return;
+    if (e.button !== 0 || dragging || !atEdge(e.clientX) || splashUp() || inField(e.target)) return;
     mouseDown = true;
     startX = e.clientX;
     startY = e.clientY;

@@ -79,9 +79,21 @@ window.SITE={
   audio.addEventListener('timeupdate',function(){var n=Date.now();if(!audio.paused&&n-lastSave>1000){lastSave=n;save(true)}});
   addEventListener('pagehide',function(){if(!audio.paused)save(true)});
 
-  // 开屏动画结束后自动播放（没有开屏的页面立刻接着播）；被浏览器拦截时保持暂停，点 ▶ 即可
+  // 开屏结束后自动播放；被浏览器自动播放策略拦下时，等第一次触摸/按键再补播
   var sp=document.getElementById('splash');
-  function go(){if(resume)play().catch(function(){})}
+  function go(){
+    if(!resume)return;
+    play().catch(function(){
+      var retry=function(e){
+        if(e.target&&e.target.closest&&e.target.closest('#navPlayer'))return; // 播放器按钮自己会处理
+        document.removeEventListener('pointerdown',retry);
+        document.removeEventListener('keydown',retry);
+        if(!playing)play().catch(function(){});
+      };
+      document.addEventListener('pointerdown',retry,{passive:true});
+      document.addEventListener('keydown',retry);
+    });
+  }
   if(sp&&!sp.classList.contains('out'))document.addEventListener('splashdone',go,{once:true});else go();
 })();
 
