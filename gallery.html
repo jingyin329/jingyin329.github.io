@@ -170,19 +170,12 @@ html,body{overflow-anchor:none}
 .pager-fixed .pn{font-weight:800;font-size:14px;min-width:60px;text-align:center;color:#141a3c}
 body.has-pager{padding-bottom:86px}
 
-/* 导航栏音乐播放器 */
-.player{gap:8px;min-width:0;display:flex;align-items:center}
-.nav-play{width:26px;height:26px;border-radius:50%;border:0;background:var(--blue,#3b6cff);color:#fff;font-size:13px;display:grid;place-items:center;cursor:pointer;flex:none;line-height:1;padding:0}
-.nav-play:active{transform:scale(.94)}
-.nav-song{font-size:13px;font-weight:700;color:#141a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
-.nav-song.dim{color:#8b93b0;font-weight:600}
-@media (max-width:520px){.nav-song{max-width:92px}}
 </style>
 </head>
 <body>
 <div class="top">
   <nav class="nav" aria-label="主导航">
-    <div class="logo player"><button class="nav-play" id="navPlay" type="button" aria-label="播放音乐">♪</button><span class="nav-song" id="navSong">暂无音乐</span></div>
+    <div class="logo"><img class="logo-img" src="img/avatar.jpg" alt="">景吟</div>
     <a href="videos.html">视频库</a>
     <a href="index.html" class="btn btn-main">← 首页</a>
   </nav>

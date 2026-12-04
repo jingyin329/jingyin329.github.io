@@ -36,8 +36,6 @@ window.SITE={
   }
   if(!list.length){window.siteMusic={has:false,start:function(){return Promise.resolve(false)}};return}
 
-  window.siteMusic={has:list.length>0,start:function(){return Promise.resolve(false)}};
-  if(list.length){return}   /* 悬浮播放器已停用：改为导航栏迷你播放器 */
   var T=list.filter(function(m){return m&&m.u}),has=T.length>0,idx=-1,paused=false,last=0;
   var P='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">';
   var IC={play:P+'<path d="M8 5v14l11-7z"/></svg>',pause:P+'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',next:P+'<path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>'};
