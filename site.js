@@ -98,31 +98,61 @@ window.SITE={
   window.siteMusic={has:has,start:start};
 })();
 
-/* ===== 导航栏播放器（旧版样式） ===== */
+/* ===== 导航栏播放器：随机播放 + 自动播放 + 歌名跑马灯 ===== */
 (function(){
   var S=window.SITE||{},list=(S.music||[]).filter(function(m){return m&&m.u});
   var box=document.getElementById('navPlayer');
   if(!box)return;
-  var disc=document.getElementById('npDisc'),
-      title=document.getElementById('npTitle'),
+  var title=document.getElementById('npTitle'),
+      march=document.getElementById('npMarch'),
       artist=document.getElementById('npArtist'),
       btnPlay=document.getElementById('npPlay'),
       btnNext=document.getElementById('npNext');
   if(!list.length){btnPlay.disabled=btnNext.disabled=true;btnPlay.style.opacity=.4;btnNext.style.opacity=.4;return}
-  var i=0,audio=new Audio(),playing=false;
-  audio.preload='none';
+
+  var audio=new Audio(),playing=false,i=-1,started=false;
+  audio.preload='auto';
+
+  function rand(exclude){
+    if(list.length===1)return 0;
+    var k;do{k=Math.floor(Math.random()*list.length)}while(k===exclude);
+    return k;
+  }
+  function setTitle(text){
+    title.textContent=text;
+    march.classList.remove('run');
+    var old=march.querySelector('.dup');if(old)old.remove();
+    requestAnimationFrame(function(){
+      var mask=march.parentNode;
+      if(march.scrollWidth>mask.clientWidth+4){
+        var d=title.cloneNode(true);d.className='dup';d.id='';
+        march.appendChild(d);
+        march.classList.add('run');
+      }
+    });
+  }
   function show(k){
-    i=(k+list.length)%list.length;
+    i=k;
     var m=list[i]||{};
-    title.textContent=m.t||'音乐';
+    setTitle(m.t||'音乐');
     artist.textContent=m.a||'';
     audio.src=m.u;
   }
-  show(0);
-  function play(){audio.play().catch(function(){})}
+  function play(){return audio.play().catch(function(){})}
+  function next(){show(rand(i));play()}
+
+  show(rand(-1));
+
   btnPlay.addEventListener('click',function(){playing?audio.pause():play()});
-  btnNext.addEventListener('click',function(){show(i+1);play()});
-  audio.addEventListener('play',function(){playing=true;box.classList.add('on');btnPlay.textContent='❚❚'});
-  audio.addEventListener('pause',function(){playing=false;box.classList.remove('on');btnPlay.textContent='▶'});
-  audio.addEventListener('ended',function(){show(i+1);play()});
+  btnNext.addEventListener('click',next);
+  audio.addEventListener('play',function(){playing=true;btnPlay.textContent='❚❚'});
+  audio.addEventListener('pause',function(){playing=false;btnPlay.textContent='▶'});
+  audio.addEventListener('ended',next);
+
+  // 自动播放：浏览器若拦截，则在用户第一次触摸/点击时补播
+  play().catch(function(){
+    var once=function(){play();document.removeEventListener('pointerdown',once);document.removeEventListener('keydown',once)};
+    document.addEventListener('pointerdown',once,{once:true});
+    document.addEventListener('keydown',once,{once:true});
+  });
 })();

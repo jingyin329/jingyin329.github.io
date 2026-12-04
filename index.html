@@ -147,28 +147,21 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 
 
-/* 导航栏播放器（沿用旧版悬浮播放器样式） */
-.player{display:flex;align-items:center;gap:6px;min-width:0}
-.player .np-d{font-style:normal;width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:19px;background:conic-gradient(var(--blue,#2458f0),#7aa2ff,var(--blue,#2458f0));box-shadow:0 4px 10px rgba(36,88,240,.25)}
-.player.on .np-d{animation:mpspin 6s linear infinite}
-@keyframes mpspin{to{transform:rotate(360deg)}}
-.np-t{display:grid;line-height:1.18;min-width:0;max-width:170px}
-.np-t b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 导航栏播放器（无圆盘，歌名跑马灯） */
+.player{display:flex;align-items:center;gap:8px;min-width:0}
+.np-t{display:grid;line-height:1.2;min-width:0;max-width:170px;overflow:hidden}
+.np-mask{display:block;overflow:hidden;white-space:nowrap}
+.np-march{display:inline-block;white-space:nowrap;will-change:transform}
+.np-march.run{animation:npmq 9s linear infinite}
+.np-march b{font-size:17px;font-weight:800}
+.np-march .dup{margin-left:32px}
+@keyframes npmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .np-t small{font-size:13px;color:#8b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-b{width:40px;height:40px;border-radius:50%;border:0;background:var(--blue,#3b6cff);color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;line-height:1}
 .np-b.soft{background:#eef2ff;color:#3b6cff}
 .np-b:active{transform:scale(.94)}
-@media (max-width:420px){.np-t{max-width:88px}}
-.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:transform .7s cubic-bezier(.7,0,.2,1),border-radius .7s;will-change:transform}
-.nosplash .splash{display:none}
-.splash.out{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 14vh 14vh}
-.s-in{text-align:center}
-.s-logo{width:104px;height:104px;margin:0 auto;border-radius:32px;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:56px;box-shadow:0 16px 40px rgba(36,88,240,.15);animation:sPop .9s cubic-bezier(.2,.9,.3,1.3) both}
-.s-name{margin-top:18px;font-size:34px;font-weight:900;animation:sUp .6s .35s ease both}
-@keyframes sPop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes sUp{from{transform:translateY(14px);opacity:0}to{opacity:1}}
-@keyframes sBlink{50%{opacity:.4}}
-.s-logo img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
+@media (max-width:420px){.np-t{max-width:110px}}
 </style>
 </head>
 <body>
@@ -178,7 +171,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </div>
 <div class="top">
   <nav class="nav" aria-label="主导航">
-    <div class="logo player" id="navPlayer"><i class="np-d" id="npDisc" aria-hidden="true">♪</i><span class="np-t"><b id="npTitle">暂无音乐</b><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
+    <div class="logo player" id="navPlayer"><span class="np-t"><span class="np-mask"><span class="np-march" id="npMarch"><b id="npTitle">暂无音乐</b></span></span><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
     <a class="hide" href="#videos">视频</a>
     <a class="hide" href="#apps">应用</a>
     <a class="hide" href="#gallery">图集</a>
