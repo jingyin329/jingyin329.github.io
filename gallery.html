@@ -1490,13 +1490,6 @@ var ITEMS=[
       $('pager').innerHTML='';
     }
     renderFixed(n);
-    if(anchor)scrollToList();
-  }
-  function scrollToList(){
-    var el=$('list');
-    if(!el)return;
-    var t=el.getBoundingClientRect().top+window.scrollY-96;
-    window.scrollTo(0,Math.max(0,t));
   }
   function renderFixed(n){
     var fx=$('pagerFixed');
