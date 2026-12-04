@@ -22,6 +22,7 @@ window.SITE={
 
 /* ===== 导航栏播放器：随机播放 + 开屏结束后自动播放 + 翻页接着播 + 歌名跑马灯 ===== */
 (function(){
+  if(/[?&]jy_preview=1/.test(location.search))return;  // 右滑返回的预览帧里不播音、不抢播放状态
   var S=window.SITE||{},list=(S.music||[]).filter(function(m){return m&&m.u});
   var box=document.getElementById('navPlayer');
   if(!box)return;
