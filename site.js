@@ -105,7 +105,17 @@ window.SITE={
     if(list.length>1&&++errCount<list.length)next();
   });
   audio.addEventListener('timeupdate',function(){if(!audio.paused&&audio.currentTime>.8)errCount=0;var n=Date.now();if(!audio.paused&&n-lastSave>1000){lastSave=n;save(true)}});
-  addEventListener('pagehide',function(){if(!audio.paused)save(true)});
+  addEventListener('pagehide',function(){if(!audio.paused){save(true);audio.pause()}});
+  addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&!audio.paused)save(true)});
+  // 从 bfcache 返回（浏览器后退）：按存储状态重新对齐，避免和仍在响的旧音频脱节
+  addEventListener('pageshow',function(e){
+    if(!e.persisted)return;
+    var s2=null;try{s2=JSON.parse(sessionStorage.getItem(KEY))}catch(_){}
+    if(!s2)return;
+    if(Number.isInteger(s2.i)&&list[s2.i]&&s2.i!==i){show(s2.i,s2.t)}
+    else if(!audio.paused&&!s2.p){audio.pause()}
+    if(s2.p&&audio.paused)play().catch(function(){});
+  });
 
   // 开屏结束后自动播放；被浏览器的自动播放策略拦下时，等第一次真正的“用户手势”再补播。
   // 手势事件要用 pointerup / touchend / click / keydown —— 触摸的 pointerdown 不算手势，在那一刻调用 play() 一定被拦。

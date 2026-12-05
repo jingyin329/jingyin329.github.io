@@ -140,9 +140,4 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 /* 导航栏防挤压：按钮和链接不换行，空间不够时只压缩播放器的歌名区域 */
 .nav>a,.nav .btn{flex:none;white-space:nowrap}
 @media (max-width:480px){
-.nav.lib{gap:6px;padding:9px 10px}
-.nav.lib .btn{padding:10px 16px;font-size:14px}
-.nav.lib>a:not(.btn){padding:8px 6px;font-size:13px}
-.nav.lib .np-b{width:36px;height:36px;font-size:15px}
-.nav.lib .np-march b{font-size:15px}
 }
