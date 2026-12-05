@@ -79,6 +79,25 @@ img{-webkit-user-drag:none}
 .np-b,.shot,.album{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .shot img{pointer-events:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+
+/* 播放器固定宽度：不随歌名长短变化 */
+.nav .player{flex:0 0 auto}
+.nav .player .np-t{width:128px;max-width:128px;flex:0 0 128px}
+.nav .player .np-mask{width:128px}
+@media (max-width:420px){.nav .player .np-t{width:96px;max-width:96px;flex:0 0 96px}.nav .player .np-mask{width:96px}}
+
+/* 导航不换行、右侧按钮与大屏对齐；窄屏隐藏中间链接避免把首页挤出屏幕 */
+.nav{flex-wrap:nowrap;overflow:hidden}
+.nav>.btn{margin-left:auto;flex:0 0 auto}
+.nav>a:not(.btn){flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (max-width:560px){
+  .nav{gap:6px}
+  .nav .player .np-t{width:88px;max-width:88px;flex:0 0 88px}
+  .nav .player .np-mask{width:88px}
+  .nav .np-b{width:34px;height:34px;font-size:14px}
+  .nav>a[data-lib]{font-size:13px;padding:6px 2px}
+  .nav>.btn{padding:10px 14px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -107,7 +126,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div>
       <h3>景吟</h3>
       <p>视频、应用、图集</p>
-      <div class="cta"><a href="#gallery" class="btn btn-main">看看图集</a><a href="#apps" class="btn btn-soft">我的应用</a></div>
     </div>
   </div>
   <div class="tags">
@@ -203,12 +221,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 <div id="view-gallery" class="view" hidden>
   <header class="wrap lib-head"><h1 class="lead">图库</h1><p class="sub">共 <b id="g-count">0</b> 张</p></header>
-  <div class="wrap tools"><input class="q" id="g-q" type="search" placeholder="搜索…" aria-label="搜索" autocomplete="off"><div class="chips" id="g-cats"></div></div>
+  <div class="wrap tools"><div class="chips" id="g-cats"></div></div>
   <main class="wrap"><div class="grid imgs" id="g-list"></div><div class="pager" id="g-pager"></div><div class="pager-fixed" id="g-pagerFixed" role="group" aria-label="翻页"></div></main>
 </div>
 <div id="view-videos" class="view" hidden>
   <header class="wrap lib-head"><h1 class="lead">视频库</h1><p class="sub">共 <b id="v-count">0</b> 个</p></header>
-  <div class="wrap tools"><input class="q" id="v-q" type="search" placeholder="搜索…" aria-label="搜索" autocomplete="off"><div class="chips" id="v-cats"></div></div>
+  <div class="wrap tools"><div class="chips" id="v-cats"></div></div>
   <main class="wrap"><div class="grid" id="v-list"></div><div class="pager" id="v-pager"></div></main>
 </div>
 
@@ -272,9 +290,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
     });
   });
 
-  // 看看视频 / 我的应用：蓝色高亮跟随最近点的那个（照常跳转）
+  // 看看图集 / 我的应用：按钮已移除，这里做空值保护（避免报错中断后面的脚本）
   var cta=document.querySelector('.cta');
-  cta.addEventListener('click',function(e){
+  if(cta)cta.addEventListener('click',function(e){
     var b=e.target.closest('.btn');if(!b)return;
     cta.querySelectorAll('.btn').forEach(function(x){x.classList.toggle('btn-main',x===b);x.classList.toggle('btn-soft',x!==b)});
   });
@@ -564,7 +582,7 @@ var VITEMS=[
     list=all.filter(function(x){return(!cat||x.c===cat)&&(!k||((x.t||'')+(x.d||'')).toLowerCase().indexOf(k)>-1)});
     page=1;expanded=false;render();
   }
-  var qt;$('q').addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
+  var qt,_q=$('q');if(_q)_q.addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
   $('cats').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     cat=b.dataset.c;chips();apply();
@@ -657,7 +675,7 @@ var VITEMS=[
     list=all.filter(function(x){return(!cat||x.c===cat)&&(!k||((x.t||'')+(x.d||'')).toLowerCase().indexOf(k)>-1)});
     page=1;render();
   }
-  var qt;$('q').addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
+  var qt,_q=$('q');if(_q)_q.addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
   $('cats').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     cat=b.dataset.c;chips();apply();
@@ -812,6 +830,50 @@ var VITEMS=[
   },true);
   document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
   document.addEventListener('selectstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
+})();
+</script>
+
+<script>
+/* 首页合集卡片：封面和数量从 gallery-data.js 实时算，不再写死 */
+(function(){
+  function sync(){
+    var items=window.ITEMS||[];
+    if(!items||!items.length)return false;
+    var by={};
+    items.forEach(function(x){ if(!x||!x.c)return; (by[x.c]=by[x.c]||[]).push(x); });
+    var cards=document.querySelectorAll('.album[data-href]');
+    for(var i=0;i<cards.length;i++){
+      var card=cards[i];
+      var m=/(?:gallery|videos)\.html\?c=([^&#]+)/.exec(card.getAttribute('data-href')||'');
+      if(!m)continue;
+      var name; try{name=decodeURIComponent(m[1])}catch(_){name=m[1]}
+      var arr=by[name]; if(!arr||!arr.length)continue;
+      var last=arr[arr.length-1];
+      var img=card.querySelector('.cover img');
+      if(img&&last.i)img.src=last.i;
+      var cap=card.querySelector('p');
+      if(cap)cap.textContent='共 '+arr.length+' 张';
+    }
+    // 视频合集卡片：按 VITEMS 统计数量
+    var vitems=window.VITEMS||[];
+    var vcards=document.querySelectorAll('.album[data-href^="videos.html"]');
+    for(var j=0;j<vcards.length;j++){
+      var vc=vcards[j];
+      var vm=/videos\.html\?c=([^&#]+)/.exec(vc.getAttribute('data-href')||'');
+      if(!vm)continue;
+      var vname; try{vname=decodeURIComponent(vm[1])}catch(_){vname=vm[1]}
+      var cnt=vitems.filter(function(v){return v&&v.c===vname}).length;
+      var h3=vc.querySelector('h3');
+      if(!h3)continue;
+      var vp=vc.querySelector('p');
+      if(!vp){vp=document.createElement('p');h3.parentNode.insertBefore(vp,h3.nextSibling)}
+      vp.textContent='共 '+cnt+' 个';
+    }
+    return true;
+  }
+  if(!sync()){
+    var tries=0,t=setInterval(function(){ if(sync()||++tries>25)clearInterval(t); },200);
+  }
 })();
 </script>
 </body>
