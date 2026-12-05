@@ -22,7 +22,6 @@ window.SITE={
 
 /* ===== 导航栏播放器：随机播放 + 开屏结束后自动播放 + 翻页接着播 + 歌名跑马灯 ===== */
 (function(){
-  if(/[?&]jy_preview=1/.test(location.search))return;  // 右滑返回的预览帧里不播音、不抢播放状态
   var S=window.SITE||{},list=(S.music||[]).filter(function(m){return m&&m.u});
   var box=document.getElementById('navPlayer');
   if(!box)return;
@@ -33,12 +32,12 @@ window.SITE={
       btnNext=document.getElementById('npNext');
   if(!list.length){btnPlay.disabled=btnNext.disabled=true;return}
 
-  var KEY='jy.player',audio=new Audio(),playing=false,i=-1,lastSave=0,errCount=0,resizeT=0,pendingTime=0,pendingSource='';
+  var KEY='jy.player',audio=new Audio(),playing=false,i=-1,lastSave=0,errCount=0,resizeT=0,pendingTime=0,pendingSource='',leaving=false;
   audio.preload='metadata';
   audio.addEventListener('loadedmetadata',function(){
     if(!pendingSource||audio.src!==pendingSource)return;
     var t=pendingTime;pendingTime=0;pendingSource='';
-    if(t>1){try{audio.currentTime=t}catch(e){}}
+    if(t>0.2){try{audio.currentTime=t}catch(e){}}
   });
 
   function rand(exclude){
@@ -66,14 +65,36 @@ window.SITE={
     clearTimeout(resizeT);
     resizeT=setTimeout(updateMarquee,150);
   });
-  // 记住曲目 / 进度 / 是否在播，翻页后接着播（sessionStorage：同一标签页内有效）
-  function save(p,timeOverride){try{sessionStorage.setItem(KEY,JSON.stringify({i:i,t:typeof timeOverride==='number'?timeOverride:(audio.currentTime||0),p:!!p}))}catch(e){}}
+  // 跨页面保存曲目唯一地址、进度和播放状态。优先采用时间戳最新的一份，避免
+  // sessionStorage / window.name 在页面切换或 BFCache 恢复时读到旧曲目索引。
+  var WN_PFX='JY_PLAYER:';
+  function validState(s){return !!(s&&Number.isInteger(s.i)&&s.i>=0&&s.i<list.length);}
+  function loadState(){
+    var a=null,b=null;
+    try{a=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
+    try{if(typeof window.name==='string'&&window.name.indexOf(WN_PFX)===0)b=JSON.parse(window.name.slice(WN_PFX.length))}catch(e){}
+    if(!validState(a))a=null;
+    if(!validState(b))b=null;
+    if(!a)return b;
+    if(!b)return a;
+    return Number(b.ts||0)>Number(a.ts||0)?b:a;
+  }
+  function save(p,timeOverride){
+    var m=list[i]||{};
+    var data=JSON.stringify({i:i,u:m.u||'',t:typeof timeOverride==='number'?timeOverride:(audio.currentTime||0),p:!!p,ts:Date.now()});
+    try{sessionStorage.setItem(KEY,data)}catch(e){}
+    try{window.name=WN_PFX+data}catch(e){}
+  }
+  function indexForState(s){
+    if(s&&s.u){for(var n=0;n<list.length;n++)if(list[n].u===s.u)return n;}
+    return s&&Number.isInteger(s.i)&&s.i>=0&&s.i<list.length?s.i:-1;
+  }
   function show(k,t){
     i=k;
     var m=list[i]||{};
     setTitle(m.t||'音乐');
     artist.textContent=m.a||'';
-    pendingTime=Number(t)>1&&isFinite(Number(t))?Number(t):0;
+    pendingTime=Number(t)>0.2&&isFinite(Number(t))?Number(t):0;
     pendingSource=new URL(m.u,location.href).href;
     audio.src=pendingSource;
     audio.load();
@@ -82,14 +103,25 @@ window.SITE={
   function next(){show(rand(i),0);save(true,0);play().catch(function(){})}
   window.siteMusic.start=function(){return play().then(function(){return true},function(){return false})};
 
-  var st=null;try{st=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+  var st=loadState();
   var resume=!st||!!st.p;   // 第一次打开：自动播；翻页过来：沿用上一页的播放/暂停状态
-  if(st&&Number.isInteger(st.i)&&list[st.i])show(st.i,st.t);else show(rand(-1),0);
+  var savedIndex=indexForState(st);
+  if(savedIndex>=0){
+    show(savedIndex,st.t);
+  }else{
+    show(rand(-1),0);
+    save(resume,0); // 立即写入初始曲目，避免未开始播放就跳转时下个页面重新随机切歌
+  }
 
-  btnPlay.addEventListener('click',function(){if(playing){audio.pause();save(false);resume=false}else play().catch(function(){})});
-  btnNext.addEventListener('click',next);
+  btnPlay.addEventListener('click',function(){
+    if(playing){resume=false;audio.pause();save(false)}
+    else{resume=true;save(true);play().catch(function(){})}
+  });
+  btnNext.addEventListener('click',function(){resume=true;next()});
   audio.addEventListener('play',function(){
     playing=true;
+    resume=true;
+    save(true);
     btnPlay.textContent='❚❚';
     btnPlay.setAttribute('aria-pressed','true');
     btnPlay.setAttribute('aria-label','暂停');
@@ -102,19 +134,28 @@ window.SITE={
   });
   audio.addEventListener('ended',next);
   audio.addEventListener('error',function(){
+    if(leaving)return;
     if(list.length>1&&++errCount<list.length)next();
   });
   audio.addEventListener('timeupdate',function(){if(!audio.paused&&audio.currentTime>.8)errCount=0;var n=Date.now();if(!audio.paused&&n-lastSave>1000){lastSave=n;save(true)}});
-  addEventListener('pagehide',function(){if(!audio.paused){save(true);audio.pause()}});
-  addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&!audio.paused)save(true)});
-  // 从 bfcache 返回（浏览器后退）：按存储状态重新对齐，避免和仍在响的旧音频脱节
+  function persistNow(){leaving=true;save(resume||!audio.paused)}
+  addEventListener('pagehide',persistNow);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save(resume||!audio.paused)});
   addEventListener('pageshow',function(e){
+    leaving=false;
     if(!e.persisted)return;
-    var s2=null;try{s2=JSON.parse(sessionStorage.getItem(KEY))}catch(_){}
-    if(!s2)return;
-    if(Number.isInteger(s2.i)&&list[s2.i]&&s2.i!==i){show(s2.i,s2.t)}
-    else if(!audio.paused&&!s2.p){audio.pause()}
-    if(s2.p&&audio.paused)play().catch(function(){});
+    var cur=loadState();
+    var restoredIndex=indexForState(cur);
+    if(restoredIndex<0)return;
+    resume=!!cur.p;
+    if(restoredIndex!==i){
+      show(restoredIndex,cur.t);
+    }else if(typeof cur.t==='number'&&isFinite(cur.t)&&Math.abs((audio.currentTime||0)-cur.t)>1.5){
+      if(audio.readyState>=1){try{audio.currentTime=cur.t}catch(err){}}
+      else{pendingTime=cur.t;pendingSource=audio.src}
+    }
+    if(resume){if(audio.paused)go()}
+    else if(!audio.paused){audio.pause()}
   });
 
   // 开屏结束后自动播放；被浏览器的自动播放策略拦下时，等第一次真正的“用户手势”再补播。
@@ -137,7 +178,7 @@ window.SITE={
   if(sp&&!sp.classList.contains('out'))document.addEventListener('splashdone',go,{once:true});else go();
 })();
 
-/* ===== 按钮按压回弹（三个页面共用） ===== */
+/* ===== 按钮按压回弹（全站共用） ===== */
 (function(){
   var rm=matchMedia('(prefers-reduced-motion:reduce)');
   var SPRING=[

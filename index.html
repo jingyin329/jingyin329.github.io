@@ -11,8 +11,7 @@
 <meta property="og:title" content="景吟的个人主页">
 <meta property="og:description" content="景吟的个人主页 —— 视频、应用、图集。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐹%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?v=25">
-<link rel="stylesheet" href="jy-page.css?v=25">
+<link rel="stylesheet" href="site.css?v=105">
 <style>
 .pics.vids>*{aspect-ratio:auto;border:0;border-radius:22px;background:#fff}
 @keyframes sUp{from{transform:translateY(14px);opacity:0}to{opacity:1}}
@@ -36,6 +35,50 @@
 .s-logo img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
 .s-name{margin-top:18px;font-size:34px;font-weight:900;animation:sUp .6s .35s ease both}
 @keyframes sPop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+
+/* 分页增强 */
+.pager .gap{cursor:pointer;letter-spacing:.1em}
+@keyframes pin{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+.pager.expand .btn{animation:pin .32s both}
+.pager .jump{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.pager .jump input{width:66px;padding:8px 10px;border-radius:999px;border:2px solid #e2eaff;background:#fff;color:#141a3c;font:inherit;font-size:14px;text-align:center;-moz-appearance:textfield}
+.pager .jump input::-webkit-outer-spin-button,.pager .jump input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* 瀑布流（CSS 多列，无需 JS） */
+.grid.imgs{display:block;column-count:2;column-gap:12px}
+@media (min-width:900px){.grid.imgs{column-count:3}}
+@media (min-width:1200px){.grid.imgs{column-count:4}}
+.grid.imgs .shot{display:block;width:100%;height:auto;margin:0 0 12px;break-inside:avoid;-webkit-column-break-inside:avoid;border-radius:22px;overflow:hidden;transform:translateZ(0)}
+.grid.imgs .shot:hover{transform:translate3d(0,-3px,0)}
+html,body{overflow-anchor:none}
+.pager-fixed{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(36,88,240,.20);z-index:60;border:2px solid #e2eaff}
+.pager-fixed.on{display:flex}
+.pager-fixed .btn{padding:8px 14px;font-size:14px}
+.pager-fixed .pn{font-weight:800;font-size:14px;min-width:60px;text-align:center;color:#141a3c}
+body[data-view="gallery"].has-pager{padding-bottom:86px}
+
+/* 单页：首页 / 图库 / 视频库 */
+[hidden]{display:none!important}
+@keyframes viewIn{from{opacity:0}to{opacity:1}}
+.view.in{animation:viewIn .38s ease}
+#view-videos .shot{aspect-ratio:16/9}
+
+/* 模糊到清晰 0.7s */
+.shot img,.thumb img{filter:blur(14px);transform:scale(1.03);transition:filter .7s ease,transform .7s ease}
+.shot img.ld,.thumb img.ld{filter:none;transform:none}
+/* 灯箱：浅色背景 + 完整显示（contain），没有黑边 */
+#jyLB{position:fixed;inset:0;z-index:200;background:rgba(244,246,255,0);pointer-events:none;transition:background .3s ease;display:grid;place-items:center}
+#jyLB.on{pointer-events:auto;background:rgba(244,246,255,.98)}
+#jyLB img{position:fixed;will-change:left,top,width,height,border-radius;object-fit:contain;display:block;box-shadow:0 18px 50px rgba(20,30,60,.18)}
+
+/* 禁止长按选中/蓝色高亮 */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none}
+::selection{background:transparent;color:inherit}
+/* 点按/长按时浏览器自带的蓝色高亮：播放器按钮、图集图片也一并关掉 */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+.np-b,.shot,.album{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.shot img{pointer-events:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -45,13 +88,17 @@
 <div class="top" id="top">
   <nav class="nav" aria-label="主导航">
     <div class="logo player" id="navPlayer"><span class="np-t"><span class="np-mask"><span class="np-march" id="npMarch"><b id="npTitle">暂无音乐</b></span></span><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
-    <a class="hide" href="#videos">视频</a>
-    <a class="hide" href="#apps">应用</a>
-    <a class="hide" href="#gallery">图集</a>
-    <a href="#social" class="btn btn-main">找我</a>
+    <a class="hide" data-v="home" href="#videos">视频</a>
+    <a class="hide" data-v="home" href="#apps">应用</a>
+    <a class="hide" data-v="home" href="#gallery">图集</a>
+    <a data-v="home" href="#social" class="btn btn-main">找我</a>
+    <a data-v="gallery" data-lib="videos" href="#lib/videos" hidden>视频库</a>
+    <a data-v="videos" data-lib="gallery" href="#lib/gallery" hidden>图库</a>
+    <a data-v="gallery videos" data-home href="./" class="btn btn-main" hidden>← 首页</a>
   </nav>
 </div>
 
+<div id="view-home">
 <header class="hero">
   <h1>你好呀，我是<br><mark>景吟</mark></h1>
   <p class="sub">这里放着我喜欢的<b>视频</b>、一些喜欢的<b>应用</b>，和一些<b>乱七八糟</b>的图 👋</p>
@@ -110,7 +157,7 @@
 
   <section id="gallery" class="wrap">
     <div class="big"><h2>图集</h2></div>
-    <!-- 合集：h3 是标题、p 是副标题；封面放在 .cover 里。data-href 指向图库页（gallery.html?c=合集名），点一下就跳转，图片清单在 gallery.html 的 ITEMS 里。想加合集就复制一整块 article.album。 -->
+    <!-- 合集：h3 是标题、p 是副标题；封面放在 .cover 里。data-href 指向图库页（gallery.html?c=合集名），点一下就跳转，图片清单在 gallery-data.js 的 ITEMS 里（gallery.html / videos.html 现在是本页里的图库 / 视频库视图，data-href 写法不变）。想加合集就复制一整块 article.album。 -->
     <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
 <!-- ALBUMS:START -->
     <article class="album" data-href="gallery.html?c=壁纸">
@@ -152,6 +199,18 @@
     </div>
   </section>
 </main>
+</div>
+
+<div id="view-gallery" class="view" hidden>
+  <header class="wrap lib-head"><h1 class="lead">图库</h1><p class="sub">共 <b id="g-count">0</b> 张</p></header>
+  <div class="wrap tools"><input class="q" id="g-q" type="search" placeholder="搜索…" aria-label="搜索" autocomplete="off"><div class="chips" id="g-cats"></div></div>
+  <main class="wrap"><div class="grid imgs" id="g-list"></div><div class="pager" id="g-pager"></div><div class="pager-fixed" id="g-pagerFixed" role="group" aria-label="翻页"></div></main>
+</div>
+<div id="view-videos" class="view" hidden>
+  <header class="wrap lib-head"><h1 class="lead">视频库</h1><p class="sub">共 <b id="v-count">0</b> 个</p></header>
+  <div class="wrap tools"><input class="q" id="v-q" type="search" placeholder="搜索…" aria-label="搜索" autocomplete="off"><div class="chips" id="v-cats"></div></div>
+  <main class="wrap"><div class="grid" id="v-list"></div><div class="pager" id="v-pager"></div></main>
+</div>
 
 <footer>
   <a href="#top" class="btn btn-soft">↑ 回到顶部</a>
@@ -176,7 +235,8 @@
   setTimeout(finish,1800);
 })();
 </script>
-<script src="site.js?v=25"></script>
+<script src="gallery-data.js?v=105"></script>
+<script src="site.js?v=105"></script>
 <script>
 (function(){
   var box=document.getElementById('contacts'),st=document.getElementById('status');
@@ -371,7 +431,7 @@
     endDrag();
     if(swipe){fly(el,dx>0?1:-1,dy*.4);}
     else if(drag){el.style.transform='';}
-    else if(el.dataset.href){location.href=el.dataset.href;}
+    else if(el.dataset.href){try{e.preventDefault();e.stopPropagation();}catch(_){}window.__jyGhostUntil=Date.now()+500;jyOpen(el.dataset.href);}
   });
   stack.addEventListener('pointercancel',function(e){
     if(!d||e.pointerId!==d.id)return;
@@ -380,7 +440,7 @@
   });
   stack.addEventListener('keydown',function(e){
     if(e.target!==stack)return;
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();var el0=order[0];if(el0&&el0.dataset.href)location.href=el0.dataset.href;else openAlbum(el0)}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();var el0=order[0];if(el0&&el0.dataset.href)jyOpen(el0.dataset.href);else openAlbum(el0)}
     else if(!opened&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();fly(order[0],e.key==='ArrowRight'?1:-1,-20)}
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAlbum()});
@@ -396,7 +456,7 @@
 <script>
 (function(){
   var C=['#3b6cff','#ff5c8a','#12b886','#f08c00','#8b5cf6','#e8590c','#0ca678'];
-  var bs=document.querySelectorAll('.sub b');
+  var bs=document.querySelectorAll('.hero .sub b');
   var used=[];
   for(var i=0;i<bs.length;i++){
     var c;var guard=0;
@@ -406,7 +466,353 @@
 })();
 </script>
 
-<script src="jy-apps.js?v=25" defer></script>
-<script src="jy-page.js?v=25" defer></script>
+<script>
+// ===== 视频列表：一个视频一行，用逗号隔开 =====
+// t 标题　d 说明　m 时长　c 分类（自动生成筛选按钮，可不填）　u 视频链接　i 封面图地址（可不填）
+var VPS=12; // 每页显示几个，超过会自动分页
+var VITEMS=[
+  {t:'mmexport1796302414728',d:'',m:'',c:'喜欢',i:'img/cover-v1-01.jpg',u:'media/v1-01.mp4'}
+];
+</script>
+<script>
+(function(){
+  var all=ITEMS,list=all,page=1,cat='',q='',cats=[];
+  var $=function(i){return document.getElementById('g-'+i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var safeURL=function(value,fallback){
+    var raw=String(value==null?'':value).trim();
+    if(!raw)return fallback;
+    try{var p=new URL(raw,location.href);return /^https?:$/.test(p.protocol)||p.protocol===location.protocol?raw:fallback}   // 只放行 http(s) 和本站同协议的地址，挡掉 javascript: / data:
+    catch(e){return fallback}
+  };
+  var lk=function(u){return u&&u!=='#'?' target="_blank" rel="noopener noreferrer"':''};
+  all.forEach(function(x){if(x.c&&cats.indexOf(x.c)<0)cats.push(x.c)});
+  var SQUARE={'头像':1};   // 这些合集保持 1:1
+  function icard(x,idx){
+    var u=safeURL(x.u||x.i||'#','#');
+    var w=+x.w||0, h=+x.h||0;
+    var ar=SQUARE[x.c]?'1 / 1':(w&&h?w+' / '+h:'1 / 1');
+    var prio=(page===1&&idx<4)?' fetchpriority="high"':'';
+    return '<a class="shot" style="aspect-ratio:'+ar+'" href="'+esc(u)+'"'+lk(u)+' aria-label="'+esc(x.t)+'">'+
+      (x.i?'<img src="'+esc(safeURL(x.i,''))+'" alt="'+esc(x.t)+'" loading="lazy" decoding="async"'+prio+'>':'<span aria-hidden="true">🖼️</span>')+'</a>';
+  }
+  function pb(i,t,lab,on,dis){
+    return '<button type="button" class="btn '+(on?'btn-main':'btn-soft')+'" data-p="'+i+'" aria-label="'+lab+'"'+(on?' aria-current="page"':'')+(dis?' disabled':'')+'>'+t+'</button>';
+  }
+  var expanded=false,firstRender=true;
+  function pagerHTML(n){
+    var h='',i,last=0,delay=0;
+    h+=pb(page-1,'‹','上一页',false,page<2);
+    var showAll=expanded||n<=7;
+    for(i=1;i<=n;i++){
+      if(!showAll && !(i===1||i===n||Math.abs(i-page)<=1))continue;
+      if(i-last>1){
+        if(expanded){
+          for(var k=last+1;k<i;k++){
+            h+='<button type="button" class="btn btn-soft" data-p="'+k+'" style="animation-delay:'+(delay+=35)+'ms" aria-label="第 '+k+' 页">'+k+'</button>';
+          }
+        }else{
+          h+='<button type="button" class="btn btn-soft gap" data-gap="1" aria-label="展开全部页数">…</button>';
+        }
+      }
+      h+=pb(i,i,'第 '+i+' 页',i==page);last=i;
+    }
+    h+=pb(page+1,'›','下一页',false,page>=n);
+    h+='<span class="jump"><input id="g-jump" type="number" min="1" max="'+n+'" inputmode="numeric" placeholder="页码" aria-label="跳转到第几页"><button type="button" class="btn btn-main" id="g-go">跳转</button></span>';
+    return h;
+  }
+  function render(anchor){
+        firstRender=false;
+    var n=Math.max(1,Math.ceil(list.length/PS));
+    page=Math.min(Math.max(1,page),n);
+    $('count').textContent=list.length;
+    $('list').innerHTML=list.length?list.slice((page-1)*PS,page*PS).map(icard).join(''):'<p class="empty">没有找到～</p>';
+    if(n>1){
+      $('pager').classList.toggle('expand',expanded);
+      $('pager').innerHTML=pagerHTML(n);
+    }else{
+      $('pager').innerHTML='';
+    }
+    renderFixed(n);
+    if(anchor)slide(anchor);
+  }
+  // 翻页后快速滑动：'bottom' 滑到页面底部（页尾页码处），'top' 滑到列表顶部（导航栏下面）
+  function slide(where){
+    var y;
+    if(where==='bottom')y=document.documentElement.scrollHeight-innerHeight;
+    else{var r=$('list').getBoundingClientRect();if(r.top>=90)return;y=scrollY+r.top-100}
+    if(window.jySlide)jySlide(y);else scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});
+  }
+  function renderFixed(n){
+    var fx=$('pagerFixed');
+    if(!fx)return;
+    if(n<=1){fx.classList.remove('on');document.body.classList.remove('has-pager');return}
+    fx.classList.add('on');
+    document.body.classList.add('has-pager');
+    fx.innerHTML='<button type="button" class="btn btn-soft" data-p="'+(page-1)+'"'+(page<2?' disabled':'')+' aria-label="上一页">‹</button>'+
+      '<span class="pn">'+page+' / '+n+'</span>'+
+      '<button type="button" class="btn btn-main" data-p="'+(page+1)+'"'+(page>=n?' disabled':'')+' aria-label="下一页">›</button>';
+  }
+  function chips(){
+    $('cats').innerHTML=cats.length?['全部'].concat(cats).map(function(c,i){
+      var v=i?c:'';
+      return '<button type="button" class="btn '+(v===cat?'btn-main':'btn-soft')+'" data-c="'+esc(v)+'">'+esc(c)+'</button>';
+    }).join(''):'';
+  }
+  function apply(){
+    var k=q.toLowerCase();
+    list=all.filter(function(x){return(!cat||x.c===cat)&&(!k||((x.t||'')+(x.d||'')).toLowerCase().indexOf(k)>-1)});
+    page=1;expanded=false;render();
+  }
+  var qt;$('q').addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
+  $('cats').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    cat=b.dataset.c;chips();apply();
+  });
+  $('pager').addEventListener('click',function(e){
+    var g=e.target.closest('[data-gap]');
+    if(g){expanded=true;render();return}
+    if(e.target.id==='g-go'){goPage();return}
+    var b=e.target.closest('button[data-p]');if(!b||b.disabled)return;
+    page=+b.dataset.p;render('bottom');
+  });
+  var fx=$('pagerFixed');
+  if(fx)fx.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-p]');if(!b||b.disabled)return;
+    page=+b.dataset.p;render('top');
+  });
+  $('pager').addEventListener('keydown',function(e){
+    if(e.target.id==='g-jump'&&e.key==='Enter'){e.preventDefault();goPage()}
+  });
+  function goPage(){
+    var v=parseInt(($('jump')||{}).value,10);
+    var n=Math.max(1,Math.ceil(list.length/PS));
+    if(!isNaN(v)){page=Math.min(Math.max(1,v),n);render('bottom')}
+  }
+  var inited=false;
+  (window.jyLibs=window.jyLibs||{}).gallery={open:function(c){c=c&&cats.indexOf(c)>-1?c:'';if(inited&&c===cat)return;inited=true;cat=c;chips();apply()}};
+})();
+</script>
+<script>
+(function(){
+  var V=false,all=VITEMS,list=all,page=1,cat='',q='',cats=[],firstRender=true;
+  var $=function(i){return document.getElementById('v-'+i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var safeURL=function(value,fallback){
+    var raw=String(value==null?'':value).trim();
+    if(!raw)return fallback;
+    try{var p=new URL(raw,location.href);return /^https?:$/.test(p.protocol)||p.protocol===location.protocol?raw:fallback}   // 只放行 http(s) 和本站同协议的地址，挡掉 javascript: / data:
+    catch(e){return fallback}
+  };
+  var lk=function(u){return u&&u!=='#'?' target="_blank" rel="noopener noreferrer"':''};
+  all.forEach(function(x){if(x.c&&cats.indexOf(x.c)<0)cats.push(x.c)});
+  function vcard(x){
+    var u=safeURL(x.u||'#','#');
+    return '<a class="card" href="'+esc(u)+'"'+lk(u)+'><div class="thumb">'+
+      (x.i?'<img src="'+esc(safeURL(x.i,''))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
+      '<span class="play"></span></div><div class="cb"><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p>'+
+      (x.m?'<span class="pill">'+esc(x.m)+'</span>':'')+'</div></a>';
+  }
+  function icard(x){
+    var u=safeURL(x.u||x.i||'#','#');
+    return '<a class="shot" href="'+esc(u)+'"'+lk(u)+' aria-label="'+esc(x.t||'视频')+'">'+
+      (x.i?'<img src="'+esc(safeURL(x.i,''))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
+      '<span class="play"></span></a>';
+  }
+  function pb(i,t,lab,on,dis){
+    return '<button type="button" class="btn '+(on?'btn-main':'btn-soft')+'" data-p="'+i+'" aria-label="'+lab+'"'+(on?' aria-current="page"':'')+(dis?' disabled':'')+'>'+t+'</button>';
+  }
+  function render(anchor){
+        firstRender=false;
+    var n=Math.max(1,Math.ceil(list.length/VPS)),h='',last=0,i;
+    page=Math.min(page,n);
+    $('count').textContent=list.length;
+    $('list').innerHTML=list.length?list.slice((page-1)*VPS,page*VPS).map(V?vcard:icard).join(''):'<p class="empty">没有找到～</p>';
+    if(n>1){
+      h=pb(page-1,'‹','上一页',false,page<2);
+      for(i=1;i<=n;i++)if(i==1||i==n||Math.abs(i-page)<=1){
+        if(i-last>1)h+='<span class="gap">…</span>';
+        h+=pb(i,i,'第 '+i+' 页',i==page);last=i;
+      }
+      h+=pb(page+1,'›','下一页',false,page>=n);
+    }
+    $('pager').innerHTML=h;
+    if(anchor)slide(anchor);
+  }
+  // 翻页后快速滑动：'bottom' 滑到页面底部（页尾页码处），'top' 滑到列表顶部（导航栏下面）
+  function slide(where){
+    var y;
+    if(where==='bottom')y=document.documentElement.scrollHeight-innerHeight;
+    else{var r=$('list').getBoundingClientRect();if(r.top>=90)return;y=scrollY+r.top-100}
+    if(window.jySlide)jySlide(y);else scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});
+  }
+  function chips(){
+    $('cats').innerHTML=cats.length?['全部'].concat(cats).map(function(c,i){
+      var v=i?c:'';
+      return '<button type="button" class="btn '+(v===cat?'btn-main':'btn-soft')+'" data-c="'+esc(v)+'">'+esc(c)+'</button>';
+    }).join(''):'';
+  }
+  function apply(){
+    var k=q.toLowerCase();
+    list=all.filter(function(x){return(!cat||x.c===cat)&&(!k||((x.t||'')+(x.d||'')).toLowerCase().indexOf(k)>-1)});
+    page=1;render();
+  }
+  var qt;$('q').addEventListener('input',function(){var v=this.value.trim();clearTimeout(qt);qt=setTimeout(function(){q=v;apply()},120)});
+  $('cats').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    cat=b.dataset.c;chips();apply();
+  });
+  $('pager').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||b.disabled)return;
+    page=+b.dataset.p;render('bottom');
+  });
+  var inited=false;
+  (window.jyLibs=window.jyLibs||{}).videos={open:function(c){c=c&&cats.indexOf(c)>-1?c:'';if(inited&&c===cat)return;inited=true;cat=c;chips();apply()}};
+})();
+</script>
+<script>
+/* 单页路由：首页 / 图库 / 视频库都在这一页里切换，播放器不会被重载，音乐不再换歌 */
+(function(){
+  var V={home:document.getElementById('view-home'),gallery:document.getElementById('view-gallery'),videos:document.getElementById('view-videos')},
+      T={home:document.title,gallery:'图库 · 景吟',videos:'视频库 · 景吟'},
+      N=[].slice.call(document.querySelectorAll('[data-v]')),cur='home',homeY=0;
+  function jump(y){scrollTo({top:y,left:0,behavior:'instant'})}
+  function parse(){
+    var m=/^#lib\/(gallery|videos)(?:\/(.*))?$/.exec(location.hash),c='';
+    if(!m)return{v:'home',c:''};
+    try{c=m[2]?decodeURIComponent(m[2]):''}catch(e){}
+    return{v:m[1],c:c};
+  }
+  function show(v,c){
+    var changed=v!==cur;
+    if(changed&&cur==='home')homeY=scrollY;
+    cur=v;
+    for(var k in V)V[k].hidden=k!==v;
+    N.forEach(function(el){el.hidden=el.dataset.v.split(' ').indexOf(v)<0});
+    document.body.dataset.view=v;document.title=T[v];try{document.dispatchEvent(new CustomEvent('jy:viewchange',{detail:{v:v}}))}catch(_){}
+    if(v==='home'){if(changed)jump(homeY);return}
+    if(window.jyLibs&&jyLibs[v])jyLibs[v].open(c);
+    if(changed){jump(0);V[v].classList.remove('in');void V[v].offsetWidth;V[v].classList.add('in')}
+  }
+  function open(v,c){
+    var h='#lib/'+v+(c?'/'+encodeURIComponent(c):'');
+    if(cur==='home')history.pushState({jy:1},'',h);else history.replaceState(history.state,'',h);   // 图库⇄视频库互切不叠历史
+    show(v,c);
+  }
+  function goHome(){
+    if(history.state&&history.state.jy)history.back();   // 退回压进来的那一条，popstate 里切回首页
+    else{history.replaceState(null,'',location.pathname+location.search);show('home')}
+  }
+  window.jyOpen=function(href){   // 首页合集卡片的 data-href（gallery.html?c=合集名 / videos.html?c=合集名）
+    var m=/(gallery|videos)\.html(?:\?c=([^&#]*))?/.exec(href||''),c='';
+    if(!m)return;
+    try{c=m[2]?decodeURIComponent(m[2]):''}catch(e){}
+    open(m[1],c);
+  };
+  addEventListener('popstate',function(){var r=parse();show(r.v,r.c)});
+  // 图库里切换合集：把当前合集同步到地址栏（只替换、不叠历史）。否则打开图片再返回时，路由会按旧地址把合集打回第一次点进的那个
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#g-cats button,#v-cats button');
+    if(b&&cur!=='home')history.replaceState(history.state,'','#lib/'+cur+(b.dataset.c?'/'+encodeURIComponent(b.dataset.c):''));
+  },true);
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a');
+    if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    if(a.dataset.lib){e.preventDefault();open(a.dataset.lib,'')}
+    else if(a.hasAttribute('data-home')){e.preventDefault();goHome()}
+    else if(a.getAttribute('href')==='#top'){e.preventDefault();scrollTo({top:0,left:0,behavior:'smooth'})}
+  });
+  var r0=parse();if(r0.v!=='home')show(r0.v,r0.c);
+})();
+</script>
+<script src="jy-apps.js?v=105" defer></script>
+
+<script>
+(function(){
+  /* 加载完成后去模糊 */
+  function mark(i){if(i&&i.classList)i.classList.add('ld')}
+  document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')mark(e.target)},true);
+  function sweep(){[].forEach.call(document.images,function(im){if(im.complete)mark(im)})}
+  sweep();setInterval(sweep,1200);
+
+  /* 灯箱：从缩略图位置展开到完整显示 */
+  var lb=document.createElement('div');lb.id='jyLB';document.body.appendChild(lb);
+  var big=null,from=null,closing=false;
+  function setRect(el,r,rad,anim){
+    el.style.transition=anim?'left .42s cubic-bezier(.2,.85,.25,1),top .42s cubic-bezier(.2,.85,.25,1),width .42s cubic-bezier(.2,.85,.25,1),height .42s cubic-bezier(.2,.85,.25,1),border-radius .42s':'none';
+    el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';
+    el.style.borderRadius=rad+'px';
+  }
+  function fitRect(natW,natH){
+    var vw=innerWidth,vh=innerHeight,pad=8;
+    var s=Math.min((vw-pad*2)/natW,(vh-pad*2)/natH);
+    var w=Math.round(natW*s),h=Math.round(natH*s);
+    return {left:Math.round((vw-w)/2),top:Math.round((vh-h)/2),width:w,height:h};
+  }
+  function open(a){
+    var img=a.querySelector('img');if(!img||closing)return;
+    var r=a.getBoundingClientRect(),rad=parseFloat(getComputedStyle(a).borderTopLeftRadius)||18;
+    from={rect:r,radius:rad};
+    var probe=new Image();
+    probe.onload=probe.onerror=function(){
+      big=document.createElement('img');big.src=img.src;lb.appendChild(big);
+      setRect(big,r,rad,false);
+      lb.classList.add('on');
+      try{history.pushState({jyLB:1},'')}catch(_){}
+      requestAnimationFrame(function(){
+        setRect(big,fitRect(probe.naturalWidth||1,probe.naturalHeight||1),16,true);
+      });
+    };
+    probe.src=img.src;
+  }
+  function close(fromPop){
+    if(!big||closing)return;closing=true;
+    if(from)setRect(big,from.rect,from.radius,true);
+    lb.classList.remove('on');
+    setTimeout(function(){if(big&&big.parentNode)big.parentNode.removeChild(big);big=null;from=null;closing=false},460);
+    if(!fromPop&&history.state&&history.state.jyLB){try{history.back()}catch(_){}}
+  }
+  document.addEventListener('click',function(e){
+    if(e.target===lb||e.target===big){e.preventDefault();close();return}
+    var a=e.target.closest&&e.target.closest('a.shot');
+    if(!a)return;
+    if(Date.now()<(window.__jyGhostUntil||0))return;
+    var href=a.getAttribute('href')||'';
+    if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(href))return;
+    if(!a.querySelector('img'))return;
+    e.preventDefault();e.stopPropagation();open(a);
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  window.addEventListener('popstate',function(){if(big)close(true)});
+})();
+</script>
+
+<script>
+(function(){
+  document.addEventListener('contextmenu',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='IMG'||(t.closest&&t.closest('.shot,.card,.album,.thumb,#jyLB,.np-b,.nav-play')))){e.preventDefault();return false}
+  },true);
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
+  document.addEventListener('selectstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
+})();
+</script>
+
+<script>
+(function(){
+  function guard(e){
+    if(window.__jyGhostUntil&&Date.now()<window.__jyGhostUntil){e.preventDefault();e.stopPropagation();return false}
+  }
+  ['click','mousedown','mouseup','touchstart','touchend','dblclick'].forEach(function(t){
+    document.addEventListener(t,guard,{capture:true,passive:false});
+  });
+  document.addEventListener('contextmenu',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='IMG'||(t.closest&&t.closest('.shot,.card,.album,.thumb,#jyLB,.np-b,.nav-play')))){e.preventDefault();return false}
+  },true);
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
+  document.addEventListener('selectstart',function(e){if(e.target&&e.target.tagName==='IMG'){e.preventDefault();return false}},true);
+})();
+</script>
 </body>
 </html>

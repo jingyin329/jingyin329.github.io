@@ -1,4 +1,4 @@
-/* 公共样式：index / gallery / videos 三个页面共用。页面独有的样式留在各自页面的 <style> 里（放在本文件之后加载）。 */
+/* 公共样式。单页站点：首页、图库、视频库都在 index.html 里，页面独有的样式写在 index.html 的 <style> 里（放在本文件之后加载）。 */
 :root{--bg:#f4f6ff;--ink:#141a3c;--ink-2:#5b6385;--blue:#2458f0;--blue-ink:#1b3fb8;--soft:#e2eaff;--panel:#eceffa;--yellow:#ffe27a}
 *{box-sizing:border-box}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
