@@ -18,6 +18,15 @@
   var hist = [];
   try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { hist = []; }
   if (!Array.isArray(hist)) hist = [];
+  hist = hist.map(function (entry) {
+    if (!entry || typeof entry.u !== 'string') return null;
+    try {
+      var parsed = new URL(entry.u, location.href);
+      if (parsed.origin !== location.origin || parsed.searchParams.get('jy_preview') === '1') return null;
+      var y = Number(entry.y);
+      return { u: parsed.pathname + parsed.search, y: isFinite(y) ? Math.max(0, Math.round(y)) : 0 };
+    } catch (e) { return null; }
+  }).filter(Boolean).slice(-24);
 
   var cameBack = false;
   try {
@@ -83,7 +92,14 @@
     }
   }
 
-  // 图集/视频页的入场：容器从模糊聚焦，卡片按顺序浮出；返回落地与预览帧不播
+  // 图集/视频页的入场：头部轻量聚焦，卡片错峰浮出；交互或完成后立即清理 jy-enter
+  var enterTimers = [];
+  window.jyClearEnter = function () {
+    if (!root.classList.contains('jy-enter')) return;
+    enterTimers.forEach(clearTimeout);
+    enterTimers.length = 0;
+    root.classList.remove('jy-enter');
+  };
   if (root.classList.contains('jy-enter')) {
     var plan = [];
     var head = doc.querySelector('.lib-head');
@@ -92,18 +108,17 @@
     var pager = doc.querySelector('.pager');
     var fixedPager = doc.querySelector('.pager-fixed');
     if (head) plan.push([head, 0]);
-    if (tools) plan.push([tools, 60]);
-    if (grid) plan.push([grid, 110]);
+    if (tools) plan.push([tools, 50]);
     if (grid) {
       var cards = grid.children;
-      for (var ci = 0; ci < cards.length; ci++) plan.push([cards[ci], 120 + Math.min(ci, 10) * 40]);
+      for (var ci = 0; ci < cards.length; ci++) plan.push([cards[ci], 80 + Math.min(ci, 10) * 35]);
     }
-    if (pager) plan.push([pager, 520]);
-    if (fixedPager) plan.push([fixedPager, 560]);
+    if (pager) plan.push([pager, 420]);
+    if (fixedPager) plan.push([fixedPager, 460]);
     plan.forEach(function (item) {
-      setTimeout(function () { item[0].classList.add('rv'); }, item[1]);
+      enterTimers.push(setTimeout(function () { item[0].classList.add('rv'); }, item[1]));
     });
-    setTimeout(function () { root.classList.remove('jy-enter'); }, 1900);
+    enterTimers.push(setTimeout(window.jyClearEnter, 1100));
   }
 
   var prev = prevEntry();
@@ -118,7 +133,7 @@
   var frame = null, scrim = null;
   var active = false, dragging = false, mouseDown = false;
   var startX = 0, startY = 0, cur = 0, samples = [];
-  var W = window.innerWidth;
+  var W = Math.max(1, window.innerWidth);
   var EDGE = 56;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -235,6 +250,7 @@
     cur = 0;
     samples = [];
     sample(startX, performance.now());
+    if (!(navigator.connection && navigator.connection.saveData)) build();
   }, { passive: true });
 
   doc.addEventListener('touchmove', function (e) {
@@ -283,8 +299,8 @@
     var dx = e.clientX - startX;
     var dy = e.clientY - startY;
     if (!dragging) {
-      if (dx > 6) { beginDrag(); e.preventDefault(); }
-      else if (dx < -6) { mouseDown = false; return; }
+      if (dx > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) { beginDrag(); e.preventDefault(); }
+      else if (dx < -6 || Math.abs(dy) > 10) { mouseDown = false; return; }
       else return;
     }
     e.preventDefault();
@@ -301,10 +317,10 @@
   });
 
   window.addEventListener('resize', function () {
-    if (!dragging) W = window.innerWidth;
+    if (!dragging) W = Math.max(1, window.innerWidth);
   });
 
-  // 空闲时预载上一页，手势一开始就有画面
+  // 空闲时预载上一页，手势一开始就有画面（触摸起点处还会兜底 build 一次）
   function prefetch() {
     if (navigator.connection && navigator.connection.saveData) return;
     if (doc.getElementById('splash')) return;

@@ -3,43 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var d=document.documentElement;if(!sessionStorage.getItem('jy.back')&&!/[?&]jy_preview=1/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){d.className+=' jy-enter';setTimeout(function(){d.classList.remove('jy-enter')},4000)}}catch(e){}</script>
-
+<script>try{var d=document.documentElement;if(!sessionStorage.getItem('jy.back')&&!/[?&]jy_preview=1/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){d.className+=' jy-enter';setTimeout(function(){d.classList.remove('jy-enter')},2000)}}catch(e){}</script>
 <title>视频库 · 景吟</title>
+<meta name="description" content="景吟的视频库。">
 <meta name="theme-color" content="#f4f6ff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐹%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="jy-page.css">
+<link rel="stylesheet" href="site.css?v=25">
+<link rel="stylesheet" href="jy-page.css?v=25">
 <style>
-.grid{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
-@media (max-width:820px){.grid{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.grid{grid-template-columns:1fr}}
-.lib-head{padding:44px 0 4px}
-.tools{display:grid;gap:14px;margin:18px auto 8px}
-.q{width:100%;padding:14px 20px;border:0;border-radius:999px;background:#fff;box-shadow:0 8px 24px rgba(36,88,240,.08);font:inherit;font-size:15px;color:var(--ink);-webkit-appearance:none;appearance:none}
-.q:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips .btn,.pager .btn{padding:8px 16px;font-size:14px}
-.pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:30px 0 8px}
-.pager .btn{min-width:44px;justify-content:center}
-.btn:disabled{opacity:.4;cursor:default}
-.gap{align-self:center;color:var(--ink-2)}
-.empty{grid-column:1/-1;text-align:center;color:var(--ink-2);padding:40px 0}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.thumb .play{z-index:1}
 .grid.imgs{grid-template-columns:repeat(4,1fr)}
 @media (max-width:820px){.grid.imgs{grid-template-columns:1fr 1fr}}
-.shot{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#e6ecff,#f5f7ff);font-size:34px;transition:transform .25s}
-.shot:hover{transform:translateY(-3px)}
-.shot img{width:100%;height:100%;object-fit:cover}
-.np-t{display:grid;line-height:1.2;min-width:0;max-width:170px;overflow:hidden}
-.np-mask{display:block;overflow:hidden;white-space:nowrap}
-.np-t small{font-size:13px;color:#8b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:420px){.np-t{max-width:110px}}
+.shot{aspect-ratio:16/9}
 </style>
 </head>
 <body>
-<div class="top">
+<div class="top" id="top">
   <nav class="nav lib" aria-label="主导航">
     <div class="logo player" id="navPlayer"><span class="np-t"><span class="np-mask"><span class="np-march" id="npMarch"><b id="npTitle">暂无音乐</b></span></span><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
     <a href="gallery.html">图库</a>
@@ -72,28 +50,36 @@ var ITEMS=[
 </script>
 <script>
 (function(){
-  var V=false,all=ITEMS,list=all,page=1,cat='',q='',cats=[];
+  var V=false,all=ITEMS,list=all,page=1,cat='',q='',cats=[],firstRender=true;
   var $=function(i){return document.getElementById(i)};
-  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-  var lk=function(u){return u&&u!=='#'?' target="_blank" rel="noopener"':''};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var safeURL=function(value,fallback){
+    var raw=String(value==null?'':value).trim();
+    if(!raw)return fallback;
+    try{var p=new URL(raw,location.href);return /^https?:$/.test(p.protocol)||p.protocol===location.protocol?raw:fallback}   // 只放行 http(s) 和本站同协议的地址，挡掉 javascript: / data:
+    catch(e){return fallback}
+  };
+  var lk=function(u){return u&&u!=='#'?' target="_blank" rel="noopener noreferrer"':''};
   all.forEach(function(x){if(x.c&&cats.indexOf(x.c)<0)cats.push(x.c)});
   function vcard(x){
-    var u=x.u||'#';
+    var u=safeURL(x.u||'#','#');
     return '<a class="card" href="'+esc(u)+'"'+lk(u)+'><div class="thumb">'+
-      (x.i?'<img src="'+esc(x.i)+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
+      (x.i?'<img src="'+esc(safeURL(x.i,''))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
       '<span class="play"></span></div><div class="cb"><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p>'+
       (x.m?'<span class="pill">'+esc(x.m)+'</span>':'')+'</div></a>';
   }
   function icard(x){
-    var u=x.u||x.i||'#';
+    var u=safeURL(x.u||x.i||'#','#');
     return '<a class="shot" href="'+esc(u)+'"'+lk(u)+' aria-label="'+esc(x.t||'视频')+'">'+
-      (x.i?'<img src="'+esc(x.i)+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
+      (x.i?'<img src="'+esc(safeURL(x.i,''))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🎬</span>')+
       '<span class="play"></span></a>';
   }
   function pb(i,t,lab,on,dis){
     return '<button type="button" class="btn '+(on?'btn-main':'btn-soft')+'" data-p="'+i+'" aria-label="'+lab+'"'+(on?' aria-current="page"':'')+(dis?' disabled':'')+'>'+t+'</button>';
   }
   function render(anchor){
+    if(!firstRender&&window.jyClearEnter)jyClearEnter();
+    firstRender=false;
     var n=Math.max(1,Math.ceil(list.length/PS)),h='',last=0,i;
     page=Math.min(page,n);
     $('count').textContent=list.length;
@@ -141,41 +127,7 @@ var ITEMS=[
   if(cat)apply();else render();
 })();
 </script>
-<script>
-(function(){
-  // 按压回弹：按下缩到 95%，松手后弹簧式冲过 100% 再回落
-  var rm=matchMedia('(prefers-reduced-motion:reduce)');
-  var SPRING=[
-    {scale:'0.95',easing:'ease-out'},
-    {scale:'1.08',offset:.3,easing:'ease-in-out'},
-    {scale:'0.98',offset:.5,easing:'ease-in-out'},
-    {scale:'1.025',offset:.68,easing:'ease-in-out'},
-    {scale:'0.996',offset:.84,easing:'ease-in-out'},
-    {scale:'1'}
-  ];
-  function settle(b,bounce){
-    b.classList.remove('down');
-    if(rm.matches||!b.animate)return;
-    if(b._a)b._a.cancel();
-    b._a=bounce?b.animate(SPRING,{duration:620,easing:'linear'}):b.animate([{scale:'0.95'},{scale:'1'}],{duration:160,easing:'ease-out'});
-  }
-  document.addEventListener('pointerdown',function(e){
-    var b=e.target.closest&&e.target.closest('.btn');if(!b||rm.matches)return;
-    if(b._a)b._a.cancel();
-    b.classList.add('down');
-    function off(){b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',out);b.removeEventListener('pointerleave',out)}
-    function up(ev){off();var el=document.elementFromPoint(ev.clientX,ev.clientY);settle(b,!!el&&b.contains(el))}
-    function out(){off();settle(b,false)}
-    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',out);b.addEventListener('pointerleave',out);
-  });
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.btn');
-    if(b&&e.detail===0)settle(b,true); // 键盘触发
-  });
-
-})();
-</script>
-<script src="site.js"></script>
-<script src="jy-page.js" defer></script>
+<script src="site.js?v=25"></script>
+<script src="jy-page.js?v=25" defer></script>
 </body>
 </html>

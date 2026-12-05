@@ -54,13 +54,13 @@ body.jy-dragging .pager-fixed,body.jy-dragging .fx{opacity:0;transition:opacity 
 /* 当前页左缘的投影，拉出层次 */
 body.jy-dragging #jy-page{box-shadow:-26px 0 60px rgba(8,12,30,.22)}
 
-/* 图集 / 视频页：内容从模糊 + 透明聚焦进来（模糊放在容器上，卡片只做透明错峰，省性能） */
+/* 图集 / 视频页：头部轻量模糊聚焦，网格卡片仅做透明错峰（避免整块大网格模糊导致掉帧） */
 html.jy-enter .lib-head,
 html.jy-enter .tools,
 html.jy-enter .pager{
   opacity:0;
-  filter:blur(12px);
-  transition:opacity .55s cubic-bezier(.2,.7,.2,1),filter .62s cubic-bezier(.2,.7,.2,1);
+  filter:blur(8px);
+  transition:opacity .48s cubic-bezier(.2,.7,.2,1),filter .52s cubic-bezier(.2,.7,.2,1);
 }
 html.jy-enter .lib-head.rv,
 html.jy-enter .tools.rv,
@@ -68,18 +68,14 @@ html.jy-enter .pager.rv{
   opacity:1;
   filter:blur(0);
 }
-html.jy-enter .grid{
-  filter:blur(12px);
-  transition:filter .66s cubic-bezier(.2,.7,.2,1);
-}
-html.jy-enter .grid.rv{filter:blur(0)}
 html.jy-enter .grid>*{
   opacity:0;
-  transition:opacity .5s cubic-bezier(.2,.7,.2,1);
+  transform:translateY(8px);
+  transition:opacity .42s cubic-bezier(.2,.7,.2,1),transform .42s cubic-bezier(.2,.7,.2,1);
 }
-html.jy-enter .grid>*.rv{opacity:1}
+html.jy-enter .grid>*.rv{opacity:1;transform:none}
 html.jy-enter .pager-fixed{
   opacity:0;
-  transition:opacity .5s cubic-bezier(.2,.7,.2,1);
+  transition:opacity .45s cubic-bezier(.2,.7,.2,1);
 }
 html.jy-enter .pager-fixed.rv{opacity:1}

@@ -1,33 +1,13 @@
 /* 应用下载：真实进度 + 平滑位移进度条。
  * 只认真实进度事件；进度条用位移前进，css 过渡补平两点之间；
  * 过渡途中来了新进度，会从当前实际位置继续挪。
- * 下载完成、把 blob 交给系统保存的那一刻，弹一句 Ciallo。
+ * 下载完成后把 blob 交给系统保存。（「处理 blob 数据中…」是浏览器自己弹的提示，网页改不了文字。）
  */
 (function () {
   'use strict';
 
   var links = document.querySelectorAll('.app .app-dl');
   if (!links.length) return;
-
-  var CALLOUT = 'Ciallo～(∠・ω< )⌒★';
-  var toastTimer = 0;
-
-  function showToast(text) {
-    var el = document.getElementById('jyToast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'jyToast';
-      el.className = 'jy-toast';
-      el.setAttribute('role', 'status');
-      el.setAttribute('aria-live', 'polite');
-      document.body.appendChild(el);
-    }
-    el.textContent = text;
-    void el.offsetWidth; // 重新触发过渡
-    el.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1600);
-  }
 
   [].forEach.call(links, function (link) {
     var row = link.closest ? link.closest('.app') : null;
@@ -43,12 +23,14 @@
     row.appendChild(track);
 
     var busy = false;
+    var resetTimer = 0;
     var label = link.textContent;
 
     function setBar(p) {
       fill.style.transform = 'translateX(' + ((Math.max(0, Math.min(1, p)) - 1) * 100).toFixed(2) + '%)';
     }
     function reset() {
+      clearTimeout(resetTimer);
       row.classList.remove('dl');
       link.removeAttribute('aria-busy');
       link.textContent = label;
@@ -59,6 +41,7 @@
     link.addEventListener('click', function (e) {
       e.preventDefault();
       if (busy) return;
+      clearTimeout(resetTimer);
       busy = true;
 
       row.classList.add('dl');
@@ -68,13 +51,14 @@
 
       var p = 0;
       var lastPct = -1;
-      var name = decodeURIComponent(href.split('?')[0].split('/').pop() || 'download');
+      var name = 'download';
+      try { name = decodeURIComponent(href.split('?')[0].split('/').pop() || 'download'); } catch (e0) {}
       var xhr = new XMLHttpRequest();
 
       function fail() {
         link.textContent = '重试';
         link.removeAttribute('aria-busy');
-        setTimeout(reset, 1600);
+        resetTimer = setTimeout(reset, 1600);
       }
 
       xhr.open('GET', href, true);
@@ -105,9 +89,6 @@
 
           setBar(1);
           link.textContent = '100%';
-          // 这里就是原来「处理 blob 数据」的那一下
-          showToast(CALLOUT);
-
           var obj = URL.createObjectURL(xhr.response);
           var a = document.createElement('a');
           a.href = obj;
@@ -119,14 +100,15 @@
           setTimeout(function () { URL.revokeObjectURL(obj); }, 15000);
 
           link.textContent = '✓';
-          setTimeout(reset, 1400);
+          resetTimer = setTimeout(reset, 1400);
         } catch (err) {
           fail();
         }
       };
 
-      xhr.onerror = function () { fail(); };
-      xhr.onabort = function () { fail(); };
+      xhr.onerror = fail;
+      xhr.onabort = fail;
+      xhr.ontimeout = fail;
 
       try { xhr.send(); } catch (err) { fail(); }
     });
