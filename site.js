@@ -104,12 +104,14 @@ window.SITE={
   }
 
   btnPlay.addEventListener('click',function(){
+    btnPlay.classList.remove('nudge');
     if(playing){resume=false;audio.pause();save(false)}
     else{resume=true;save(true);play().catch(function(){})}
   });
   btnNext.addEventListener('click',function(){resume=true;next()});
   audio.addEventListener('play',function(){
     playing=true;
+    btnPlay.classList.remove('nudge');
     resume=true;
     save(true);
     btnPlay.textContent='❚❚';
@@ -118,6 +120,7 @@ window.SITE={
   });
   audio.addEventListener('pause',function(){
     playing=false;
+    btnPlay.classList.remove('nudge');
     btnPlay.textContent='▶';
     btnPlay.setAttribute('aria-pressed','false');
     btnPlay.setAttribute('aria-label','播放');
@@ -148,19 +151,45 @@ window.SITE={
     else if(!audio.paused){audio.pause()}
   });
 
-  // 开屏结束后自动播放；被浏览器的自动播放策略拦下时，等第一次真正的“用户手势”再补播。
-  // 手势事件要用 pointerup / touchend / click / keydown —— 触摸的 pointerdown 不算手势，在那一刻调用 play() 一定被拦。
-  // 补播成功前监听一直保留（不再“只试一次就撤掉”）；你手动点了暂停，就不再补播。
+  // 开屏结束后自动播放；被浏览器的自动播放策略拦下时，等第一次真实交互再补播。
+  // 1) 微信内置浏览器：WeixinJSBridgeReady 里调 play() 不受自动播放策略限制
+  (function wechatAutoplay(){
+    if(!/MicroMessenger/i.test(navigator.userAgent))return;
+    function kick(){if(resume)play().catch(function(){})}
+    if(window.WeixinJSBridge)kick();
+    else document.addEventListener('WeixinJSBridgeReady',kick,false);
+  })();
+
+  // 2) 被拦下之后的补播：点一下、划一下、滚一下都算，不弹任何提示条。
+  //    点击 → pointerup / touchend / click；滑动 → 浏览器一旦判定这是滚动，就发
+  //    pointercancel / touchcancel 并把 pointerup 吞掉，所以只挂 pointerup 的话滑完永远没声音，
+  //    滑动信号（touchmove / scroll / wheel / cancel）必须单独接。
   var sp=document.getElementById('splash');
   function go(){
     if(!resume)return;
     play().catch(function(){
-      var ev=['pointerup','touchend','click','keydown'],tries=0;
-      function off(){ev.forEach(function(v){removeEventListener(v,gate,true)})}
+      // 被拦下的提示：不新增任何浮层，只让已经在的播放键跳一下
+      setTimeout(function(){
+        if(playing||!resume)return;
+        btnPlay.classList.add('nudge');
+      },1600);
+      var CONT={touchmove:1,wheel:1,scroll:1},
+          ev=['pointerdown','touchstart','pointerup','pointercancel','touchend','touchcancel','touchmove','wheel','scroll','click','keydown'],
+          offd=false,lastRun=0,contFail=0;
+      function off(){if(offd)return;offd=true;ev.forEach(function(v){removeEventListener(v,gate,true)})}
       function gate(e){
-        if(playing||!resume){off();return}
-        if(e.target&&e.target.closest&&e.target.closest('#navPlayer'))return;   // 点播放器自己的按钮：由按钮处理
-        play().then(off,function(){if(++tries>=3)off()});
+        if(offd)return;
+        if(playing||!resume){off();return}                                     // 已在播 / 用户自己按过暂停：不再补播
+        if(e.target&&e.target.closest&&e.target.closest('#navPlayer'))return;   // 播放器自己的按钮处理
+        if(CONT[e.type]){
+          // 网页视图（Android WebView 内核的浏览器）里，滚动不产生用户激活，play() 一定被拒；
+          // 真实 Chrome 会认「用户和这个域交互过」，所以这条路留着但限次，别把被拒的 promise 堆起来。
+          if(contFail>=3)return;
+          var n=Date.now();if(n-lastRun<300)return;lastRun=n;
+          play().then(off,function(){contFail++});
+          return;
+        }
+        play().then(off,function(){});                                          // 还是被拦就等下一次交互
       }
       ev.forEach(function(v){addEventListener(v,gate,true)});
     });

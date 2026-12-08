@@ -107,3 +107,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .np-b:active{transform:scale(.94)}
 /* 导航栏防挤压：按钮和链接不换行，空间不够时只压缩播放器的歌名区域 */
 .nav>a,.nav .btn{flex:none;white-space:nowrap}
+
+/* 自动播放被拦时的提示：不新增浮层，让导航栏里已有的播放键跳几下（1.6s 后才出现，播起来就撤） */
+.np-b.nudge{animation:npNudge 1.5s ease-in-out 3}
+@keyframes npNudge{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(59,108,255,.5)}50%{transform:scale(1.09);box-shadow:0 0 0 11px rgba(59,108,255,0)}}
+@media (prefers-reduced-motion:reduce){.np-b.nudge{animation:none;outline:3px solid rgba(59,108,255,.55);outline-offset:3px}}
