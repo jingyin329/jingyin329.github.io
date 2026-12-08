@@ -179,7 +179,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
   <section id="gallery" class="wrap">
     <div class="big"><h2>图集</h2></div>
-    <!-- 合集：h3 是标题；封面、数量由脚本按 gallery-data.js 的 ITEMS 自动更新（封面默认是该合集最后一张；卡片被划走后会换成该合集的随机新封面，一轮内不重复；点进图库会翻到封面那张所在的页并定位到它）。data-href 指向图库视图（#lib/gallery/合集名），点一下进入。想加合集就复制一整块 article.album。 -->
+    <!-- 合集：h3 是标题；封面、数量由脚本按 gallery-data.js 的 ITEMS 自动更新（封面每次打开页面都是随机的，卡片被划走后会换成该合集的随机新封面，一轮内不重复；点进图库会翻到封面那张所在的页并定位到它）。data-href 指向图库视图（#lib/gallery/合集名），点一下进入。想加合集就复制一整块 article.album。 -->
     <div class="stack" id="stack" tabindex="0" role="group" aria-label="图集合集：左右划动切换，长按或按回车打开">
 <!-- ALBUMS:START -->
     <article class="album" data-href="#lib/gallery/壁纸">
@@ -835,10 +835,10 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
 </script>
 
 <script>
-/* 首页合集卡片：封面默认取该合集最后一张，数量按 gallery-data.js / VITEMS 实时统计，不用手写。
-   图集卡片被划走时，jyNextCover 给它换一张该合集的随机封面：一轮内不重复，整个合集都出现过一遍才重新洗牌 */
+/* 首页合集卡片：数量按 gallery-data.js / VITEMS 实时统计，不用手写。
+   图集封面每次打开页面都是随机的；卡片被划走时，jyNextCover 再给它换一张该合集的随机封面：一轮内不重复，整个合集都出现过一遍才重新洗牌 */
 (function(){
-  var g={},v={};
+  var g={},v={},warm=[];
   (window.ITEMS||[]).forEach(function(x){if(x&&x.c){var o=g[x.c]||(g[x.c]={n:0,all:[]});o.n++;o.last=x;if(x.i)o.all.push(x.i)}});
   (window.VITEMS||[]).forEach(function(x){if(x&&x.c)v[x.c]=(v[x.c]||0)+1});
   function where(card){   // 卡片指向哪里：{type:'gallery'|'videos', name:合集名}
@@ -849,9 +849,9 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     return{type:m[1],name:name};
   }
   function shuffle(a){for(var i=a.length-1,j,t;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
-  // 抽下一张：每一轮里每张只出现一次，抽完才重新洗牌；第一轮不含封面上现在这张；新一轮的第一张不会和刚展示的这张相同
-  function pick(o,shown){
-    if(!o.bag){o.cur=shown;o.bag=shuffle(o.all.filter(function(u){return u!==shown}))}
+  // 抽下一张：每一轮里每张只出现一次，抽完才重新洗牌；第一轮不含封面上现在这张；新一轮的第一张不会和刚抽到的这张相同
+  function pick(o){
+    if(!o.bag)o.bag=shuffle(o.all.filter(function(u){return u!==o.cur}));
     if(!o.bag.length){
       o.bag=shuffle(o.all.slice());
       var n=o.bag.length,t;
@@ -859,15 +859,41 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     }
     return o.cur=o.bag.pop();
   }
-  // 卡片刚被划走时调用：抽好新封面并预加载；返回的函数在卡片落到最底（此时是透明的）后调用，才真正换图，所以看不到换图的闪动
+  // 后台下载队列：同时最多下 2 张，按需要的先后顺序排队，避免几张图抢带宽、谁都下不完；下完再解码，换上去时不卡
+  var Q=[],busy=0;
+  function load(u,cb){Q.push({u:u,cb:cb});pump()}
+  function pump(){
+    while(busy<2&&Q.length){
+      busy++;
+      (function(j){
+        var im=new Image(),freed=0,tm;
+        function free(){if(!freed++){busy--;clearTimeout(tm);pump()}}
+        tm=setTimeout(free,12000);   // 卡住了也别一直占着名额，下完了回调照常
+        im.onload=function(){free();var f=function(){j.cb(true)};im.decode?im.decode().then(f,f):f()};
+        im.onerror=function(){free();j.cb(false)};
+        im.src=j.u;
+      })(Q.shift());
+    }
+  }
+  // 提前抽好“下一张”，在后台下载并解码好（o.nxt）：划走时直接换上，不用等网络；换完马上去备再下一张
+  function prep(o){
+    if(o.nxt)return;
+    var u=pick(o);if(!u)return;
+    var n=o.nxt={u:u,ok:false,cb:[]};
+    load(u,function(ok){
+      if(!ok){if(o.nxt===n)o.nxt=null;return}   // 下载失败：丢掉，下次划的时候重新抽
+      n.ok=true;var f=n.cb;n.cb=[];f.forEach(function(fn){fn()});
+    });
+  }
+  // 卡片刚被划走时调用；返回的函数在卡片落到最底（此时是透明的）后调用，才真正换图，所以看不到换图的闪动
   window.jyNextCover=function(card){
-    var w=where(card),o=w&&w.type==='gallery'&&g[w.name],img=o&&card.querySelector('.cover img'),url;
-    if(!img||!(url=pick(o,img.getAttribute('src'))))return;
-    var pre=new Image(),ok=false,landed=false;
-    card._cv=url;
-    function swap(){if(ok&&landed&&card._cv===url)img.src=url}
-    pre.onload=function(){ok=true;swap()};
-    pre.src=url;
+    var w=where(card),o=w&&w.type==='gallery'&&g[w.name],img=o&&card.querySelector('.cover img');
+    if(!img)return;
+    prep(o);var n=o.nxt;if(!n)return;   // 正常情况下早就备好了
+    o.nxt=null;card._cv=n.u;
+    var landed=false;
+    function swap(){if(landed&&n.ok&&card._cv===n.u&&img.getAttribute('src')!==n.u)img.src=n.u}
+    if(n.ok)prep(o);else{n.cb.push(function(){prep(o)});n.cb.push(swap)}   // 已备好：马上去下载再下一张；没备好：等它下完再说，别抢带宽
     return function(){landed=true;swap()};
   };
   [].forEach.call(document.querySelectorAll('.album[data-href]'),function(card){
@@ -875,7 +901,13 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     var type=w.type,name=w.name,p=card.querySelector('p');
     if(type==='gallery'){
       var o=g[name];if(!o)return;
-      var img=card.querySelector('.cover img');if(img&&o.last.i)img.src=o.last.i;
+      var img=card.querySelector('.cover img');
+      o.bag=shuffle(o.all.slice());o.cur=o.bag.pop()||o.last.i;   // 打开页面时封面也是随机的，算第一轮里的第一张
+      if(img&&o.cur){
+        var bad=0;img.onerror=function(){if(bad++<3&&o.all.length>1){var u=pick(o);if(u)img.src=u}};   // 随机到的图加载失败（比如文件被删了）就换一张，不留破图
+        img.src=o.cur;
+      }
+      warm.push(o);
       if(p)p.textContent='共 '+o.n+' 张';
     }else{
       var h3=card.querySelector('h3');if(!h3)return;
@@ -883,6 +915,17 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       p.textContent='共 '+(v[name]||0)+' 个';
     }
   });
+  // 封面每次都是随机的，没法靠缓存：页面加载完空闲时，先在后台把三张封面下好；首页滑到图集附近时，再给每个合集备好第一张“下一张”，第一次划就是即时的
+  // 开了流量节省 / 2G 就不预载
+  function lite(){var c=navigator.connection;return c&&(c.saveData||/2g/.test(c.effectiveType||''))}
+  function later(f){var go=function(){setTimeout(f,800)};document.readyState==='complete'?go():addEventListener('load',go)}
+  function warmNext(){if(!lite())warm.forEach(function(o){prep(o)})}
+  later(function(){if(!lite())warm.forEach(function(o){if(o.cur)load(o.cur,function(){})})});
+  var stk=document.getElementById('stack');
+  if(stk&&window.IntersectionObserver){
+    var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();warmNext()}},{rootMargin:'800px 0px'});
+    io.observe(stk);
+  }else later(warmNext);
 })();
 </script>
 
