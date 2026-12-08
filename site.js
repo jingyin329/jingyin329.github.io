@@ -180,7 +180,7 @@ window.SITE={
       function gate(e){
         if(offd)return;
         if(playing||!resume){off();return}                                     // 已在播 / 用户自己按过暂停：不再补播
-        if(e.target&&e.target.closest&&e.target.closest('#navPlayer'))return;   // 播放器自己的按钮处理
+        if(e.target&&e.target.closest&&(e.target.closest('#navPlayer')||e.target.closest('#npCtl')))return;   // 播放器自己的按钮处理
         if(CONT[e.type]){
           // 网页视图（Android WebView 内核的浏览器）里，滚动不产生用户激活，play() 一定被拒；
           // 真实 Chrome 会认「用户和这个域交互过」，所以这条路留着但限次，别把被拒的 promise 堆起来。

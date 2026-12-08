@@ -20,7 +20,7 @@ try{if(!JY_SPLASH_EVERY_TIME&&sessionStorage.getItem('jy.splash'))document.docum
 <link rel="icon" type="image/jpeg" href="img/avatar.jpg">
 <link rel="apple-touch-icon" href="img/avatar.jpg">
 <link rel="preload" as="image" href="img/avatar.jpg" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=701181">
+<link rel="stylesheet" href="site.css?v=705918">
 <style>
 @keyframes sUp{from{transform:translateY(14px);opacity:0}to{opacity:1}}
 /* 应用卡片 */
@@ -30,6 +30,7 @@ try{if(!JY_SPLASH_EVERY_TIME&&sessionStorage.getItem('jy.splash'))document.docum
 .app{position:relative}
 .app .app-dl{flex:none;padding:10px 18px;font-size:14px;min-width:88px;justify-content:center;font-variant-numeric:tabular-nums}
 .app .app-dl[aria-busy="true"]{pointer-events:none}
+/* 下载进度条：jy-apps.js 动态插入 <span class="app-prog"><i></i></span>（别删，JS 里在跑） */
 .app-prog{position:absolute;left:0;right:0;bottom:-10px;height:3px;border-radius:99px;background:rgba(36,88,240,.10);overflow:hidden;opacity:0;transition:opacity .25s ease;pointer-events:none}
 .app.dl .app-prog{opacity:1}
 .app-prog i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3b6cff,#8a5cff);transform:translateX(-100%);transition:transform .24s cubic-bezier(.2,.75,.25,1)}
@@ -91,20 +92,18 @@ img{-webkit-user-drag:none}
 .shot img{pointer-events:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 
-/* 播放器固定宽度：不随歌名长短变化 */
-.nav .player{flex:0 0 auto}
-.nav .player .np-t{width:128px;max-width:128px;flex:0 0 128px}
-.nav .player .np-mask{width:128px}
-@media (max-width:420px){.nav .player .np-t{width:96px;max-width:96px;flex:0 0 96px}.nav .player .np-mask{width:96px}}
+/* 播放器吃掉导航栏剩下的宽度：歌名/歌手先铺满，实在放不下才跑马灯 */
+.nav .player{flex:1 1 auto;min-width:0}
+.nav .player .np-t{min-width:0;flex:1 1 auto}
+.nav .player .np-mask{overflow:hidden}
 
 /* 导航不换行、右侧按钮与大屏对齐；窄屏隐藏中间链接避免把首页挤出屏幕 */
 .nav{flex-wrap:nowrap;overflow:hidden}
 .nav>.btn{margin-left:auto;flex:0 0 auto}
 .nav>a:not(.btn){flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nav>a[data-lib]{flex:0 0 auto;overflow:visible;text-overflow:clip}
 @media (max-width:560px){
   .nav{gap:6px}
-  .nav .player .np-t{width:88px;max-width:88px;flex:0 0 88px}
-  .nav .player .np-mask{width:88px}
   .nav .np-b{width:34px;height:34px;font-size:14px}
   .nav>a[data-lib]{font-size:13px;padding:6px 2px}
   .nav>.btn{padding:10px 14px;font-size:14px}
@@ -124,14 +123,15 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <div class="top" id="top">
   <nav class="nav" aria-label="主导航">
-    <div class="logo player" id="navPlayer"><span class="np-t"><span class="np-mask"><span class="np-march" id="npMarch"><b id="npTitle">暂无音乐</b></span></span><small id="npArtist"></small></span><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></div>
+    <div class="logo player" id="navPlayer"><span class="np-t"><span class="np-mask"><span class="np-march" id="npMarch"><b id="npTitle">暂无音乐</b></span></span><small id="npArtist"></small></span></div>
+    <span class="np-ct" id="npCtl"><button class="np-b" id="npPlay" type="button" aria-label="播放/暂停">▶</button><button class="np-b soft" id="npNext" type="button" aria-label="下一首">⏭</button></span>
     <a class="hide" data-v="home" href="#videos">视频</a>
     <a class="hide" data-v="home" href="#apps">应用</a>
     <a class="hide" data-v="home" href="#gallery">图集</a>
     <a data-v="home" href="#social" class="btn btn-main">找我</a>
     <a data-v="gallery" data-lib="videos" href="#lib/videos" hidden>视频库</a>
     <a data-v="videos" data-lib="gallery" href="#lib/gallery" hidden>图库</a>
-    <a data-v="gallery videos" data-home href="./" class="btn btn-main" hidden>← 首页</a>
+    <a data-v="gallery videos" data-home href="./" class="btn btn-main" hidden>首页</a>
   </nav>
 </div>
 
@@ -236,7 +236,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 
 <footer>
-  <a href="#top" class="btn btn-soft">↑ 回到顶部</a>
   <p><b>景吟</b><br>人静，物简，心安<br>无所图，越简单，越幸福</p>
 </footer>
 <script>
@@ -258,8 +257,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
   setTimeout(finish,5000);                                  // 兜底：5 秒没人点也进得去（这条路径没有手势，声音不保证）
 })();
 </script>
-<script src="gallery-data.js?v=701181"></script>
-<script src="site.js?v=701181"></script>
+<script src="gallery-data.js?v=705918"></script>
+<script src="site.js?v=705918"></script>
 <script>
 (function(){
   var box=document.getElementById('contacts'),st=document.getElementById('status');
@@ -721,7 +720,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   var r0=parse();if(r0.v!=='home')show(r0.v,r0.c);
 })();
 </script>
-<script src="jy-apps.js?v=701181" defer></script>
+<script src="jy-apps.js?v=705918" defer></script>
 
 <script>
 (function(){
@@ -737,6 +736,11 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   document.body.appendChild(lb);
   var lastFocus=null;
   var big=null,from=null,token=0,state=0;   /* 0空闲 1打开中 2已打开 3关闭中 */
+  function restoreFocus(){
+    var el=lastFocus;lastFocus=null;
+    if(!el||typeof el.focus!=='function'||!document.contains(el))return;
+    try{el.focus({preventScroll:true})}catch(_){}
+  }
 
   function fitRect(natW,natH){
     var vw=innerWidth,vh=innerHeight,pad=8;
@@ -795,7 +799,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       ],{duration:400,easing:'cubic-bezier(.2,.85,.25,1)',fill:'both'});
     }
     lb.classList.remove('on');
-    setTimeout(function(){ hardReset(); },430);
+    setTimeout(function(){ hardReset(); restoreFocus(); },430);
     if(!fromPop&&history.state&&history.state.jyLB){try{history.back()}catch(_){}}
   }
   document.addEventListener('click',function(e){

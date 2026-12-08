@@ -82,7 +82,7 @@ section{padding:40px 0;scroll-margin-top:20px}
 .album h3{margin:16px 0 2px;font-size:24px;font-weight:900}
 .album p{margin:0;font-size:15px;color:var(--ink-2)}
 /* 找我 */
-.band{background:linear-gradient(#eceffa,#e6ebfb);margin-top:24px;padding:56px 0 64px}
+.band{margin-top:24px;padding:56px 0 64px}
 .lead{margin:0;font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.25}
 .band .sub{margin-top:10px}
 .pills{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -106,7 +106,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .np-b.soft{background:#eef2ff;color:#3b6cff}
 .np-b:active{transform:scale(.94)}
 /* 导航栏防挤压：按钮和链接不换行，空间不够时只压缩播放器的歌名区域 */
-.nav>a,.nav .btn{flex:none;white-space:nowrap}
+.nav>a,.nav .btn,.nav>#npCtl{flex:none;white-space:nowrap}
+.np-ct{display:flex;align-items:center;gap:8px}
+/* 图库/视频库视图：标题(可压缩) → 库名 → 控制键 → 首页；后面三个都不许被压扁 */
+body[data-view="gallery"] #navPlayer,body[data-view="videos"] #navPlayer{order:1}
+body[data-view="gallery"] .nav>a[data-lib],body[data-view="videos"] .nav>a[data-lib]{order:2}
+body[data-view="gallery"] #npCtl,body[data-view="videos"] #npCtl{order:3}
+body[data-view="gallery"] .nav>.btn[data-home],body[data-view="videos"] .nav>.btn[data-home]{order:4;margin-left:0}
 
 /* 自动播放被拦时的提示：不新增浮层，让导航栏里已有的播放键跳几下（1.6s 后才出现，播起来就撤） */
 .np-b.nudge{animation:npNudge 1.5s ease-in-out 3}
