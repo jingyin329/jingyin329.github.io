@@ -56,6 +56,14 @@ window.SITE={
     clearTimeout(resizeT);
     resizeT=setTimeout(updateMarquee,150);
   });
+  // 歌名区域的宽度会随视图变（首页 / 图库 / 视频库的导航栏内容不一样）：宽度一变就重新判断要不要滚动
+  if(window.ResizeObserver){
+    var markW=-1;
+    new ResizeObserver(function(){
+      var w=march.parentNode.clientWidth;
+      if(w&&w!==markW){markW=w;updateMarquee()}
+    }).observe(march.parentNode);
+  }else document.addEventListener('jy:viewchange',updateMarquee);
   // 跨页面保存曲目唯一地址、进度和播放状态。优先采用时间戳最新的一份，避免
   // sessionStorage / window.name 在页面切换或 BFCache 恢复时读到旧曲目索引。
   var WN_PFX='JY_PLAYER:';
