@@ -832,12 +832,18 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     }).catch(function(e){setMsg(msg,'失败：'+(e&&e.message||e))});
   }
 
-  // 删除一篇
-  function delEssay(i){
+  // 删除一篇（带防连点：请求没回来之前按钮禁用）
+  var deleting=false;
+  function delEssay(i,btn){
+    if(deleting)return;
     var token=tk('jy_gh_token')||'';
     if(!token){alert('需要先设置 GitHub 令牌');setToken(true);return}
     var target=list[i];if(!target)return;
     if(!confirm('确定删除《'+(target.t||'无题')+'》吗？'))return;
+    deleting=true;
+    var btnTx=btn?btn.textContent:'';
+    if(btn){btn.disabled=true;btn.textContent='删除中…'}
+    function done(){deleting=false;if(btn){btn.disabled=false;btn.textContent=btnTx}}
     var h={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
     fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){
       if(!r.ok)throw new Error('读取失败 '+r.status);
@@ -848,18 +854,21 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       if(!Array.isArray(cur))cur=[];
       var idx=-1;
       for(var k=0;k<cur.length;k++){if(cur[k].t===target.t&&cur[k].d===target.d&&cur[k].c===target.c){idx=k;break}}
-      if(idx<0)idx=i;
+      if(idx<0)throw new Error('文章已不存在（可能刚才已经删掉了）');
       cur.splice(idx,1);
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({message:'删除随笔：'+(target.t||''),content:b64enc(JSON.stringify(cur,null,2)),sha:j.sha})});
     }).then(function(r){
       if(!r.ok)throw new Error('删除失败 '+r.status);
-      list.splice(i,1);render();
-    }).catch(function(e){alert('删除失败：'+(e&&e.message||e))});
+      return fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){return r.json()}).then(function(j2){
+        try{if(j2.content)list=JSON.parse(b64dec(j2.content))}catch(e){list.splice(i,1)}
+        render();done();
+      });
+    }).catch(function(e){done();alert('删除失败：'+(e&&e.message||e))});
   }
   box.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-del]');
     if(!b)return;e.preventDefault();
-    delEssay(+b.getAttribute('data-del'));
+    delEssay(+b.getAttribute('data-del'),b);
   });
   document.getElementById('e-new').addEventListener('click',function(){
     showEditor(true);
