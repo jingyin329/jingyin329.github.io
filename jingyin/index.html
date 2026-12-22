@@ -1078,28 +1078,13 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       if(!fx)return;
       var btn=fx.querySelector('button[aria-label="'+(dir>0?'下一页':'上一页')+'"]');
       if(!btn||btn.disabled)return;
-      function flip(){
-        btn.click();
-        setTimeout(function(){
-          var arr2=shotsList();if(!arr2.length)return;
-          var tgt=arr2[dir>0?0:arr2.length-1];
-          curA=tgt;
-          showAt(tgt,dir);
-        },60);
-      }
-      // 先预加载下一页要显示的那张，加载好再翻页，翻过去就是新图
-      var catBtn=document.querySelector('#g-cats .btn-main'),cat=catBtn?catBtn.dataset.c:'';
-      var all=window.ITEMS||[],fl=cat?all.filter(function(x){return x.c===cat}):all;
-      var curImg=curA.querySelector('img'),curSrc=curImg&&curImg.getAttribute('src');
-      var idx=-1;
-      for(var k=0;k<fl.length;k++){if(fl[k].i===curSrc){idx=k;break}}
-      var target=null;
-      if(idx>=0&&fl.length){var t=fl[(idx+dir+fl.length)%fl.length];if(t)target=t.i}
-      if(!target){flip();return}
-      var pre=new Image(),done=false;
-      function go2(){if(done)return;done=true;flip()}
-      pre.onload=go2;pre.onerror=go2;pre.src=target;
-      setTimeout(go2,1500);
+      btn.click();   // 立刻翻页，不要等图片
+      setTimeout(function(){
+        var arr2=shotsList();if(!arr2.length)return;
+        var tgt=arr2[dir>0?0:arr2.length-1];
+        curA=tgt;
+        showAt(tgt,dir);
+      },50);
       return;
     }
     showAt(arr[j],dir);
