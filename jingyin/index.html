@@ -141,6 +141,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #view-essay.admin .essay-tools{display:flex}
 #view-essay [data-del]{display:none}
 #view-essay.admin [data-del]{display:inline-flex}
+
+.lb-load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,30,60,.75);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:5;display:none}
 </style>
 </head>
 <body>
@@ -970,7 +972,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   function hardReset(){
     token++;state=0;big=null;from=null;curA=null;
     lb.classList.remove('on');
-    lb.innerHTML='';
+    lb.innerHTML='';lbHint=null;showLoading(false);
   }
   function geom(r,f){
     var sx=r.width/f.width, sy=r.height/f.height;
@@ -1039,14 +1041,21 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     if(!grid)return[];
     return [].filter.call(grid.querySelectorAll('a.shot'),function(a){return a.querySelector('img')});
   }
+  var lbHint=null;
+  function showLoading(on){
+    if(!lbHint){lbHint=document.createElement('div');lbHint.className='lb-load';lbHint.textContent='加载中…';lb.appendChild(lbHint)}
+    lbHint.style.display=on?'block':'none';
+  }
   function showAt(a2,dir){
     if(!a2||state!==2||!big)return;
     var img2=a2.querySelector('img');if(!img2)return;
+    curA=a2;
+    showLoading(true);
     var my=++token;
     var probe=new Image();
-    probe.onload=probe.onerror=function(){
+    var done=function(){
       if(my!==token||state!==2||!big)return;
-      curA=a2;
+      showLoading(false);
       var f=fitRect(probe.naturalWidth||1,probe.naturalHeight||1);
       var r=a2.getBoundingClientRect();
       var rad=parseFloat(getComputedStyle(a2).borderTopLeftRadius)||18;
@@ -1056,6 +1065,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       from={geom:geom({left:r.left,top:r.top,width:r.width,height:r.height,radius:rad},f)};
       try{big.animate([{opacity:0,transform:'translateX('+(dir*60)+'px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.85,.25,1)'})}catch(_){}
     };
+    probe.onload=done;probe.onerror=done;
     probe.src=img2.src;
   }
   function go(dir){
@@ -1068,11 +1078,28 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       if(!fx)return;
       var btn=fx.querySelector('button[aria-label="'+(dir>0?'下一页':'上一页')+'"]');
       if(!btn||btn.disabled)return;
-      btn.click();
-      setTimeout(function(){
-        var arr2=shotsList();if(!arr2.length)return;
-        showAt(arr2[dir>0?0:arr2.length-1],dir);
-      },80);
+      function flip(){
+        btn.click();
+        setTimeout(function(){
+          var arr2=shotsList();if(!arr2.length)return;
+          var tgt=arr2[dir>0?0:arr2.length-1];
+          curA=tgt;
+          showAt(tgt,dir);
+        },60);
+      }
+      // 先预加载下一页要显示的那张，加载好再翻页，翻过去就是新图
+      var catBtn=document.querySelector('#g-cats .btn-main'),cat=catBtn?catBtn.dataset.c:'';
+      var all=window.ITEMS||[],fl=cat?all.filter(function(x){return x.c===cat}):all;
+      var curImg=curA.querySelector('img'),curSrc=curImg&&curImg.getAttribute('src');
+      var idx=-1;
+      for(var k=0;k<fl.length;k++){if(fl[k].i===curSrc){idx=k;break}}
+      var target=null;
+      if(idx>=0&&fl.length){var t=fl[(idx+dir+fl.length)%fl.length];if(t)target=t.i}
+      if(!target){flip();return}
+      var pre=new Image(),done=false;
+      function go2(){if(done)return;done=true;flip()}
+      pre.onload=go2;pre.onerror=go2;pre.src=target;
+      setTimeout(go2,1500);
       return;
     }
     showAt(arr[j],dir);
