@@ -124,3 +124,4 @@ body[data-view="gallery"] .nav>.btn[data-home],body[data-view="videos"] .nav>.bt
 .grid .shot.err{position:relative}
 .grid .shot.err::after{content:'图片加载失败';position:absolute;inset:0;display:grid;place-items:center;background:#eef1fc;color:#6b7299;font-size:13px}
 #jyVideo .verr{color:#fff;text-align:center;margin:10px 0 0}
+#jyLB{touch-action:pinch-zoom}

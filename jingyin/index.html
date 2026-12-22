@@ -20,7 +20,7 @@ try{if(!JY_SPLASH_EVERY_TIME&&sessionStorage.getItem('jy.splash'))document.docum
 <link rel="icon" type="image/jpeg" href="img/avatar.jpg">
 <link rel="apple-touch-icon" href="img/avatar.jpg">
 <link rel="preload" as="image" href="img/avatar.jpg" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=122201">
+<link rel="stylesheet" href="site.css?v=122203">
 <style>
 @keyframes sUp{from{transform:translateY(14px);opacity:0}to{opacity:1}}
 /* 应用卡片 */
@@ -321,8 +321,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
   setTimeout(finish,5000);                                  // 兜底：5 秒没人点也进得去（这条路径没有手势，声音不保证）
 })();
 </script>
-<script src="gallery-data.js?v=122201"></script>
-<script src="site.js?v=122201"></script>
+<script src="gallery-data.js?v=122203"></script>
+<script src="site.js?v=122203"></script>
 <script>
 (function(){
   var box=document.getElementById('contacts'),st=document.getElementById('status');
@@ -638,6 +638,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     ],{duration:rm?1200:800,delay:280,iterations:rm?1:2,easing:'ease-out',fill:'backwards'});
   }
   (window.jyLibs=window.jyLibs||{}).gallery={
+    turn:function(d){var p=page+d;if(p<1||p>Math.ceil(list.length/PS))return false;page=p;render();return true},
     open:function(c,f){   // f：要定位的那张图的地址（ITEMS 里的 i）；没给就保持原样
       c=c&&cats.indexOf(c)>-1?c:'';
       var at=-1,arr,k;tgt=null;
@@ -941,7 +942,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   load();
 })();
 </script>
-<script src="jy-apps.js?v=122201" defer></script>
+<script src="jy-apps.js?v=122203" defer></script>
 
 <script>
 (function(){
@@ -998,7 +999,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       lb.appendChild(big);
       lb.classList.add('on');
       lastFocus=document.activeElement;
-      try{history.pushState({jyLB:1},'')}catch(_){}
+      try{history.scrollRestoration='manual';history.pushState({jyLB:1},'')}catch(_){}
       state=2;
       void big.offsetWidth;
       var anim=big.animate([
@@ -1050,6 +1051,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     if(!a2||state!==2||!big)return;
     var img2=a2.querySelector('img');if(!img2)return;
     curA=a2;
+    a2.scrollIntoView({block:'center',behavior:'instant'});   // 背后列表跟着走
     showLoading(true);
     var my=++token;
     var probe=new Image();
@@ -1073,26 +1075,17 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     var arr=shotsList();if(!arr.length)return;
     var i=arr.indexOf(curA);if(i<0)return;
     var j=i+dir;
-    if(j<0||j>=arr.length){
-      var fx=document.getElementById('g-pagerFixed');
-      if(!fx)return;
-      var btn=fx.querySelector('button[aria-label="'+(dir>0?'下一页':'上一页')+'"]');
-      if(!btn||btn.disabled)return;
-      btn.click();   // 立刻翻页，不要等图片
-      setTimeout(function(){
-        var arr2=shotsList();if(!arr2.length)return;
-        var tgt=arr2[dir>0?0:arr2.length-1];
-        curA=tgt;
-        showAt(tgt,dir);
-      },50);
-      return;
+    if(j<0||j>=arr.length){   // 到头了：直接换页，不做滚动动画
+      var lib=window.jyLibs&&window.jyLibs.gallery;
+      if(!lib||!lib.turn(dir))return;
+      arr=shotsList();j=dir>0?0:arr.length-1;
     }
     showAt(arr[j],dir);
   }
   var _tx0=0,_ty0=0,_trk=false;
-  lb.addEventListener('touchstart',function(e){if(state!==2||e.touches.length!==1)return;_trk=true;_tx0=e.touches[0].clientX;_ty0=e.touches[0].clientY},{passive:true});
+  lb.addEventListener('touchstart',function(e){if(state!==2||e.touches.length!==1){_trk=false;return}_trk=true;_tx0=e.touches[0].clientX;_ty0=e.touches[0].clientY},{passive:true});
   lb.addEventListener('touchend',function(e){
-    if(!_trk)return;_trk=false;
+    if(!_trk)return;_trk=false;if(window.visualViewport&&visualViewport.scale>1.05)return;
     var dx=e.changedTouches[0].clientX-_tx0,dy=e.changedTouches[0].clientY-_ty0;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1);
   },{passive:true});
