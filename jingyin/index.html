@@ -20,7 +20,7 @@ try{if(!JY_SPLASH_EVERY_TIME&&sessionStorage.getItem('jy.splash'))document.docum
 <link rel="icon" type="image/jpeg" href="img/avatar.jpg">
 <link rel="apple-touch-icon" href="img/avatar.jpg">
 <link rel="preload" as="image" href="img/avatar.jpg" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=121801">
+<link rel="stylesheet" href="site.css?v=122201">
 <style>
 @keyframes sUp{from{transform:translateY(14px);opacity:0}to{opacity:1}}
 /* 应用卡片 */
@@ -313,8 +313,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
   setTimeout(finish,5000);                                  // 兜底：5 秒没人点也进得去（这条路径没有手势，声音不保证）
 })();
 </script>
-<script src="gallery-data.js?v=121801"></script>
-<script src="site.js?v=121801"></script>
+<script src="gallery-data.js?v=122201"></script>
+<script src="site.js?v=122201"></script>
 <script>
 (function(){
   var box=document.getElementById('contacts'),st=document.getElementById('status');
@@ -778,8 +778,6 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   var list=[];
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function tk(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
-  // 支持从地址 ?tok=... 一次性写入令牌（写完立刻从地址栏抹掉）
-  try{var _q=new URLSearchParams(location.search),_t=_q.get('tok');if(_t){localStorage.setItem('jy_gh_token',_t);_q.delete('tok');history.replaceState(history.state,'',location.pathname+(_q.toString()?'?'+_q.toString():'')+location.hash)}}catch(e){}
   function render(){
     if(cnt)cnt.textContent=list.length;
     if(!list.length){box.innerHTML='<p class="sub">还没有随笔～</p>';return}
@@ -788,8 +786,16 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       return '<details class="essay-item" data-i="'+i+'"'+(i===0?' open':'')+'><summary><b>'+esc(e.t||'无题')+'</b><span class="essay-date">'+esc(e.d||'')+'</span></summary><div class="essay-body">'+paras+'<div class="essay-actions"><button type="button" class="btn btn-soft" data-del="'+i+'">删除这篇</button></div></div></details>';
     }).join('');
   }
+  function today(){var n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
   function load(){
-    fetch('essays.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){list=Array.isArray(j)?j:[];render()}).catch(function(){list=window.ESSAYS||[];render()});
+    fetch('essays.json?t='+Date.now()).then(function(r){
+      if(r.status===404)return[];
+      if(!r.ok)throw 0;
+      return r.json();
+    }).then(function(j){
+      if(!Array.isArray(j))throw 0;
+      list=j;render();
+    }).catch(function(){box.innerHTML='<p class="sub">随笔读取失败，刷新试试</p>'});
   }
   function setMsg(el,t){if(el)el.textContent=t||''}
   function showEditor(on){
@@ -805,35 +811,50 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   function b64enc(str){return btoa(unescape(encodeURIComponent(str)))}
   function b64dec(b){return decodeURIComponent(escape(atob(String(b).replace(/\s+/g,''))))}
   var API='https://api.github.com/repos/jingyin329/jingyin329.github.io/contents/jingyin/essays.json';
+  var pubBtn=document.getElementById('e-pub'),publishing=false,deleting=false;
+  function auth(token){return{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}}
+  // 读仓库里的随笔：读不到或格式坏了就中止，绝不拿空列表覆盖旧内容
+  function readRemote(h,allowMissing){
+    return fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){
+      if(r.status===404&&allowMissing)return{list:[]};
+      if(!r.ok)throw new Error('读取失败 '+r.status);
+      return r.json().then(function(j){
+        var cur;
+        if(j.size===0)cur=[];
+        else try{cur=JSON.parse(b64dec(j.content))}catch(e){}
+        if(!Array.isArray(cur))throw new Error('仓库里的 essays.json 读不出来（格式有误），已停止，旧内容没动');
+        return{list:cur,sha:j.sha};
+      });
+    });
+  }
+  function writeRemote(h,x,message){
+    var body={message:message,content:b64enc(JSON.stringify(x.list,null,2))};
+    if(x.sha)body.sha=x.sha;
+    return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(body)}).then(function(r){
+      if(!r.ok)throw new Error(r.status===409?'文件刚被改过，请再试一次':'保存失败 '+r.status);
+      list=x.list;render();
+    });
+  }
   function publish(){
+    if(publishing)return;
     var token=tk('jy_gh_token')||'';
     if(!token){setMsg(msg,'需要先设置 GitHub 令牌');setToken(true);return}
     var t=tEl.value.trim(),d=dEl.value.trim(),c=bEl.value.trim();
     if(!t||!c){setMsg(msg,'标题和正文都要填');return}
-    setMsg(msg,'发布中…');
-    var h={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
-    fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){
-      if(r.status===404)return{sha:undefined,content:''};
-      if(!r.ok)throw new Error('读取失败 '+r.status);
-      return r.json();
-    }).then(function(j){
-      var cur=[];
-      try{if(j.content)cur=JSON.parse(b64dec(j.content))}catch(e){}
-      if(!Array.isArray(cur))cur=[];
-      cur.unshift({t:t,d:d||new Date().toISOString().slice(0,10),c:c});
-      var body={message:'新增随笔：'+t,content:b64enc(JSON.stringify(cur,null,2))};
-      if(j.sha)body.sha=j.sha;
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(body)});
-    }).then(function(r){
-      if(!r.ok)throw new Error('保存失败 '+r.status);
-      list.unshift({t:t,d:d||new Date().toISOString().slice(0,10),c:c});
-      render();clearDraft();showEditor(false);
+    setMsg(msg,'发布中…');publishing=true;pubBtn.disabled=true;
+    var h=auth(token);
+    readRemote(h,true).then(function(x){
+      x.list.unshift({t:t,d:d||today(),c:c});
+      return writeRemote(h,x,'新增随笔：'+t);
+    }).then(function(){
       setMsg(msg,'');
-    }).catch(function(e){setMsg(msg,'失败：'+(e&&e.message||e))});
+      if(tEl.value.trim()===t&&bEl.value.trim()===c){
+        [tEl,dEl,bEl].forEach(function(el){clearTimeout(el._t);el.value=''});
+        clearDraft();showEditor(false);
+      }
+    }).catch(function(e){setMsg(msg,'失败：'+(e&&e.message||e))})
+      .then(function(){publishing=false;pubBtn.disabled=false});
   }
-
-  // 删除一篇（带防连点：请求没回来之前按钮禁用）
-  var deleting=false;
   function delEssay(i,btn){
     if(deleting)return;
     var token=tk('jy_gh_token')||'';
@@ -844,26 +865,14 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     var btnTx=btn?btn.textContent:'';
     if(btn){btn.disabled=true;btn.textContent='删除中…'}
     function done(){deleting=false;if(btn){btn.disabled=false;btn.textContent=btnTx}}
-    var h={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
-    fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){
-      if(!r.ok)throw new Error('读取失败 '+r.status);
-      return r.json();
-    }).then(function(j){
-      var cur=[];
-      try{if(j.content)cur=JSON.parse(b64dec(j.content))}catch(e){}
-      if(!Array.isArray(cur))cur=[];
+    var h=auth(token);
+    readRemote(h).then(function(x){
       var idx=-1;
-      for(var k=0;k<cur.length;k++){if(cur[k].t===target.t&&cur[k].d===target.d&&cur[k].c===target.c){idx=k;break}}
+      for(var k=0;k<x.list.length;k++){var e=x.list[k];if(e.t===target.t&&e.d===target.d&&e.c===target.c){idx=k;break}}
       if(idx<0)throw new Error('文章已不存在（可能刚才已经删掉了）');
-      cur.splice(idx,1);
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({message:'删除随笔：'+(target.t||''),content:b64enc(JSON.stringify(cur,null,2)),sha:j.sha})});
-    }).then(function(r){
-      if(!r.ok)throw new Error('删除失败 '+r.status);
-      return fetch(API+'?t='+Date.now(),{headers:h}).then(function(r){return r.json()}).then(function(j2){
-        try{if(j2.content)list=JSON.parse(b64dec(j2.content))}catch(e){list.splice(i,1)}
-        render();done();
-      });
-    }).catch(function(e){done();alert('删除失败：'+(e&&e.message||e))});
+      x.list.splice(idx,1);
+      return writeRemote(h,x,'删除随笔：'+(target.t||''));
+    }).then(done).catch(function(e){done();alert('删除失败：'+(e&&e.message||e))});
   }
   box.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-del]');
@@ -872,9 +881,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   });
   document.getElementById('e-new').addEventListener('click',function(){
     showEditor(true);
-    if(!dEl.value)dEl.value=new Date().toISOString().slice(0,10);
-    if(!loadDraft()){}
-    if(cnt){/*noop*/}
+    loadDraft();if(!dEl.value)dEl.value=today();
   });
   document.getElementById('e-cancel').addEventListener('click',function(){showEditor(false)});
   document.getElementById('e-save').addEventListener('click',function(){saveDraft();setMsg(msg,'草稿已保存（仅存在这台手机）')});
@@ -890,13 +897,13 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   load();
 })();
 </script>
-<script src="jy-apps.js?v=121801" defer></script>
+<script src="jy-apps.js?v=122201" defer></script>
 
 <script>
 (function(){
   /* 加载完成后去模糊 */
   function mark(i){if(i&&i.classList)i.classList.add('ld')}
-  function onImg(e){if(e.target&&e.target.tagName==='IMG')mark(e.target)}
+  function onImg(e){var t=e.target;if(!t||t.tagName!=='IMG')return;mark(t);if(e.type==='error'&&t.parentNode.classList.contains('shot'))t.parentNode.classList.add('err')}
   document.addEventListener('load',onImg,true);document.addEventListener('error',onImg,true);   // 图片加载完（或加载失败）就去模糊
   [].forEach.call(document.images,function(im){if(im.complete)mark(im)});   // 脚本执行前就已加载完的
 
@@ -983,7 +990,7 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     e.preventDefault();e.stopPropagation();open(a);
   },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-  window.addEventListener('popstate',function(){if(state===2)close(true)});
+  window.addEventListener('popstate',function(){if(state===2)close(true);else if(state===1)hardReset()});
   /* 兜底：切换视图/页面可见性变化时清理残留图层（不再永久轮询） */
   function sweepLeak(){ if(state===0&&lb.children.length){lb.classList.remove('on');lb.innerHTML=''} }
   document.addEventListener('jy:viewchange',sweepLeak);
@@ -1118,14 +1125,15 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
 (function(){
   var wrap=document.createElement('div');wrap.id='jyVideo';
   wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','视频播放');
-  wrap.innerHTML='<div class="vwrap"><button class="vclose" type="button" aria-label="关闭视频">✕</button><video controls playsinline preload="metadata"></video></div>';
+  wrap.innerHTML='<div class="vwrap"><button class="vclose" type="button" aria-label="关闭视频">✕</button><video controls playsinline preload="metadata"></video><p class="verr" hidden>视频加载失败，请关闭后重试</p></div>';
   document.body.appendChild(wrap);
-  var video=wrap.querySelector('video'),wasPlaying=false;
+  var video=wrap.querySelector('video'),verr=wrap.querySelector('.verr'),wasPlaying=false;
+  video.addEventListener('error',function(){if(video.getAttribute('src'))verr.hidden=false});
   function openVideo(src){
     var au=window.__JY_AUDIO__;
     wasPlaying=!!(au&&!au.paused);
     if(au)au.pause();
-    video.src=src;wrap.classList.add('on');
+    verr.hidden=true;video.src=src;wrap.classList.add('on');
     try{history.pushState({jyVideo:1},'')}catch(_){}
     video.play().catch(function(){});
   }
