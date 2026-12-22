@@ -138,9 +138,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 /* 访客看不到管理入口；有令牌的手机才显示 */
 #view-essay .essay-tools{display:none}
-#view-essay.has-token .essay-tools{display:flex}
+#view-essay.admin .essay-tools{display:flex}
 #view-essay [data-del]{display:none}
-#view-essay.has-token [data-del]{display:inline-flex}
+#view-essay.admin [data-del]{display:inline-flex}
 </style>
 </head>
 <body>
@@ -904,20 +904,23 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     delEssay(+b.getAttribute('data-del'),b);
   });
 
-  function syncTokenUI(){
+  // 管理入口默认隐藏：长按「随笔」标题显示，再长按一次隐藏
+  var adminOn=false;
+  function setAdmin(on){
+    adminOn=!!on;
     var v=document.getElementById('view-essay');
-    if(v)v.classList.toggle('has-token',!!(tk('jy_gh_token')||''));
+    if(v)v.classList.toggle('admin',adminOn);
+    if(!adminOn){showEditor(false);tbox.hidden=true;setMsg(msg,'')}
   }
   (function(){
     var t=document.querySelector('#view-essay .lib-head h1');
     if(!t)return;
     var lp=0;
-    t.addEventListener('touchstart',function(){lp=setTimeout(function(){setToken(true)},650)},{passive:true});
+    t.addEventListener('touchstart',function(){lp=setTimeout(function(){setAdmin(!adminOn)},650)},{passive:true});
     t.addEventListener('touchend',function(){clearTimeout(lp)},{passive:true});
     t.addEventListener('touchmove',function(){clearTimeout(lp)},{passive:true});
-    t.addEventListener('dblclick',function(){setToken(true)});
+    t.addEventListener('dblclick',function(){setAdmin(!adminOn)});
   })();
-  syncTokenUI();
   document.getElementById('e-new').addEventListener('click',function(){
     showEditor(true);
     loadDraft();if(!dEl.value)dEl.value=today();
@@ -929,9 +932,9 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
   document.getElementById('e-token-save').addEventListener('click',function(){
     var v=document.getElementById('e-token').value.trim();
     if(!v){setMsg(tmsg,'请输入令牌');return}
-    tk('jy_gh_token',v);setMsg(tmsg,'已保存');syncTokenUI();load();
+    tk('jy_gh_token',v);setMsg(tmsg,'已保存');load();
   });
-  document.getElementById('e-token-clear').addEventListener('click',function(){tk('jy_gh_token','');document.getElementById('e-token').value='';setMsg(tmsg,'已清除');syncTokenUI();load()});
+  document.getElementById('e-token-clear').addEventListener('click',function(){tk('jy_gh_token','');document.getElementById('e-token').value='';setMsg(tmsg,'已清除');load()});
   [tEl,dEl,bEl].forEach(function(el){el.addEventListener('input',function(){clearTimeout(el._t);el._t=setTimeout(saveDraft,400)})});
   load();
 })();
