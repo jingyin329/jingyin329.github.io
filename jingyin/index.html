@@ -1030,18 +1030,15 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
     e.preventDefault();e.stopPropagation();open(a);
   },true);
 
-  /* 灯箱里左右滑动/方向键切换上一张下一张（同一页内的图） */
+  /* 灯箱里左右滑动/方向键切换上一张下一张（翻到页尾会自动翻页） */
   function shotsList(){
     var grid=document.querySelector('.grid.imgs');
     if(!grid)return[];
     return [].filter.call(grid.querySelectorAll('a.shot'),function(a){return a.querySelector('img')});
   }
-  function go(dir){
-    if(state!==2||!big||!curA)return;
-    var arr=shotsList();if(arr.length<2)return;
-    var i=arr.indexOf(curA);if(i<0)return;
-    var j=(i+dir+arr.length)%arr.length;
-    var a2=arr[j],img2=a2.querySelector('img');if(!img2)return;
+  function showAt(a2,dir){
+    if(!a2||state!==2||!big)return;
+    var img2=a2.querySelector('img');if(!img2)return;
     var my=++token;
     var probe=new Image();
     probe.onload=probe.onerror=function(){
@@ -1057,6 +1054,25 @@ window.jyU={esc:function(s){return String(s==null?'':s).replace(/[&<>"']/g,funct
       try{big.animate([{opacity:0,transform:'translateX('+(dir*60)+'px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.85,.25,1)'})}catch(_){}
     };
     probe.src=img2.src;
+  }
+  function go(dir){
+    if(state!==2||!big||!curA)return;
+    var arr=shotsList();if(!arr.length)return;
+    var i=arr.indexOf(curA);if(i<0)return;
+    var j=i+dir;
+    if(j<0||j>=arr.length){
+      var fx=document.getElementById('g-pagerFixed');
+      if(!fx)return;
+      var btn=fx.querySelector('button[aria-label="'+(dir>0?'下一页':'上一页')+'"]');
+      if(!btn||btn.disabled)return;
+      btn.click();
+      setTimeout(function(){
+        var arr2=shotsList();if(!arr2.length)return;
+        showAt(arr2[dir>0?0:arr2.length-1],dir);
+      },80);
+      return;
+    }
+    showAt(arr[j],dir);
   }
   var _tx0=0,_ty0=0,_trk=false;
   lb.addEventListener('touchstart',function(e){if(state!==2||e.touches.length!==1)return;_trk=true;_tx0=e.touches[0].clientX;_ty0=e.touches[0].clientY},{passive:true});
